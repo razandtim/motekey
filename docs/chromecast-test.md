@@ -6,7 +6,7 @@ You are Claude, working on the computer of someone who owns a **Chromecast with 
 
 The person presses buttons and looks at the TV. You run the commands and write things down. Speak their language, and tell them what each step does before you start it.
 
-**Second round?** If you already sent a report made with motekey 1.1, only [step 6](#6-netflix-with-motekey-12) is left. Update motekey to 1.2 as in step 5, do step 6, add the answers to the same `docs/reports/chromecast.md`, and push to the same branch. The pull request updates by itself.
+**Second round?** If you already sent a report made with motekey 1.1, only [step 6](#6-netflix-with-motekey-12) is left. Update motekey to 1.2 as in step 5, do step 6, add the answers to the same `docs/reports/chromecast.md`, and push to the same branch. The pull request updates by itself. If holding volume still moves it one step, go on with [the volume test](chromecast-volume.md).
 
 ## What we want to find out
 
