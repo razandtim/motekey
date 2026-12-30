@@ -16,7 +16,8 @@ namespace Motekey
     sealed class Fail : Exception
     {
         public readonly string Code;
-        public Fail(string code, string said) : base(said) { Code = code; }
+        public readonly bool Passing; // it may well work a moment later
+        public Fail(string code, string said, bool passing = false) : base(said) { Code = code; Passing = passing; }
     }
 
     /// <summary>
@@ -101,17 +102,30 @@ namespace Motekey
             await adb.Start();
         }
 
-        async Task Download(string url, string file, string code)
+        /// <summary>Tries three times, because GitHub now and then fails for a moment.</summary>
+        internal async Task Download(string url, string file, string code)
+        {
+            for (int again = 2; ; again--)
+            {
+                try { await DownloadOnce(url, file, code); return; }
+                catch (Fail f) when (f.Passing && again > 0) { }
+                await Task.Delay(again == 2 ? 2000 : 5000);
+            }
+        }
+
+        async Task DownloadOnce(string url, string file, string code)
         {
             try
             {
                 using (var r = await web.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
                 {
+                    if ((int)r.StatusCode >= 500) throw new Fail(code, "HTTP error " + (int)r.StatusCode, true);
                     if (!r.IsSuccessStatusCode) throw new Fail(code, "HTTP error " + (int)r.StatusCode);
                     using (var to = File.Create(file)) await r.Content.CopyToAsync(to);
                 }
             }
-            catch (HttpRequestException e) { throw new Fail(code, (e.InnerException ?? e).Message); }
+            catch (HttpRequestException e) { throw new Fail(code, (e.InnerException ?? e).Message, true); }
+            catch (IOException e) when (e.InnerException != null) { throw new Fail(code, e.InnerException.Message, true); } // cut off halfway
             catch (TaskCanceledException) { throw new Fail(code, "timeout"); }
         }
 

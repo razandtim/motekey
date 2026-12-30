@@ -147,7 +147,7 @@ function about(x){Object.assign(info,x);$('ver').textContent=info.version;$('app
 function paint(){document.querySelectorAll('.code b').forEach((b,i)=>{b.textContent=code[i]||'';b.classList.toggle('y',i<code.length);b.classList.toggle('at',i===code.length)})}
 function acts(a){$('a').replaceChildren(...a.map(([t,f],i)=>{const b=document.createElement('button');b.className=i?'alt':'go';b.textContent=t;b.onclick=f;return b}))}
 function say(h,b,a){$('t').innerHTML=`<h1>${h}</h1>${b}`;acts(a)}
-const details=c=>`motekey installer ${info.version}\nError: ${c}, ${err(c)[2]}\nSaid: ${said}\nmotekey: ${info.app||'not downloaded'}\nTV: ${info.tv||'not connected'}\nPC: ${info.pc}`;
+const details=c=>`motekey installer ${info.version}\nError: ${c}, ${err(c)[2]}\nSaid: ${said}\nmotekey: ${old||info.app||'not downloaded'}\nTV: ${info.tv||'not connected'}\nPC: ${info.pc}`;
 /* A failed step. Try again goes back to the circle that failed; the ones that do not stop motekey can be passed. */
 function fail(r){stop();if(step>3)back();M.classList.remove('busy');const c=err(r.code)?r.code:'MK-99',e=err(c),at=step;said=r.said||e[4];
  say(e[2],`<p>${e[3]}</p>`,{
