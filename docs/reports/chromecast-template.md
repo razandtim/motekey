@@ -60,6 +60,7 @@ Filled in from [chromecast-test.md](../chromecast-test.md). No addresses, serial
 | 3. Netflix opens only the chosen app | | |
 | 4. After a restart | | |
 | 5. Zoom, Circles and Pills | | |
+| 6. Volume, pressed and held | | |
 
 **The motekey lines from the log:**
 

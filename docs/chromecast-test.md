@@ -6,6 +6,8 @@ You are Claude, working on the computer of someone who owns a **Chromecast with 
 
 The person presses buttons and looks at the TV. You run the commands and write things down. Speak their language, and tell them what each step does before you start it.
 
+**Second round?** If you already sent a report made with motekey 1.1, only [step 6](#6-netflix-with-motekey-12) is left. Update motekey to 1.2 as in step 5, do step 6, add the answers to the same `docs/reports/chromecast.md`, and push to the same branch. The pull request updates by itself.
+
 ## What we want to find out
 
 The remote has two app buttons: **YouTube** and **Netflix**.
@@ -139,6 +141,8 @@ This is the big question. Google may keep this button for itself, and then motek
 3. Choose another app for Netflix. Leave with Home and press **Netflix**. Does the chosen app open, does Netflix open, or both? If both, which one stays on screen?
 4. The same after a restart.
 5. In **Menu > Button design**, try **Zoom**, **Circles** and **Pills**. Does each one look right and move smoothly?
+
+6. **Hold volume up**, then volume down. With 1.1 it moved one step. Now it should climb smoothly after about half a second, and stop as soon as you let go. One short press is still one step. Try it with a soundbar too, if there is one.
 
 Right after step 3, add this to the report:
 
