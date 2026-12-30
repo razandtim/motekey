@@ -132,17 +132,18 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* A remote with two app buttons */
 .duo .dots{grid-template-columns:repeat(2,360px);gap:0 84px;top:250px}
 .duo.pills .dots{grid-template-columns:417px 417px;gap:28px 6px;top:392px}
-.duo:not(.zoom):not(.pills) .dot{width:360px;height:360px}.duo:not(.zoom):not(.pills) .dot .app{--s:206px}.duo:not(.zoom):not(.pills) .dot>svg{width:112px;height:112px}
-.duo:not(.zoom):not(.pills) .name{font-size:44px;margin-top:40px}.duo:not(.zoom):not(.pills) .goes{font-size:32px}
+.duo:not(.pills) #home:not(.zoom) .dot{width:360px;height:360px}.duo:not(.pills) #home:not(.zoom) .dot .app{--s:206px}.duo:not(.pills) #home:not(.zoom) .dot>svg{width:112px;height:112px}
+.duo:not(.pills) #home:not(.zoom) .name{font-size:44px;margin-top:40px}.duo:not(.pills) #home:not(.zoom) .goes{font-size:32px}
 .looks.three{gap:22px}.three .look{width:229px}.three .look svg{width:180px;height:135px}.three .look span svg{width:34px;height:34px}
 /* Zoomed in: the drawing of the remote fills the right side, 4.4 times its size, and the dots lie exactly on its two app buttons */
 #mine{transform-origin:0 0}#mine .rest{transition:opacity .4s}
-.zoom #mine:not(.away){transform:translate(-684px,-1781.4px) scale(4.6);transition:transform .7s var(--out)}
+.zoom #mine{transform:translate(-684px,-1781.4px) scale(4.6);transition:transform .7s var(--out),opacity .22s}
+.zoom #mine.away{opacity:0} /* fades with the dots that lie on it, and stays where it is */
 .zoom #mine .rest{opacity:.55}.zoom #mine .a,.zoom #mine .hit:is([data-hit="1"],[data-hit="2"]){visibility:hidden}
-.zoom .dots{transition:transform .7s var(--out)}.zoom.peek .dots{transform:translateY(920px)}.zoom.peek #mine:not(.away){transform:translate(-684px,-861.4px) scale(4.6)}
+.zoom .dots{transition:transform .7s var(--out);transform-origin:0 0}.zoom.peek .dots{transform:translateY(920px)}.zoom.peek #mine{transform:translate(-684px,-861.4px) scale(4.6)}
 .zoom #mine .tag{right:auto;left:100px;top:570.5px;transform:translateX(-50%) scale(.21739);transform-origin:50% 0;color:var(--navy)}
 .duo:not(.zoom) #mine .tag{animation:named .3s .5s backwards}@keyframes named{0%{opacity:0}} /* once the remote is back to its size */
-.duo.zoom .dots{left:1040.5px;top:304.5px;grid-template-columns:271px 271px;gap:0 177px}
+.duo #home.zoom .dots{left:1040.5px;top:304.5px;grid-template-columns:271px 271px;gap:0 177px}
 .zoom .dot{width:271px;height:271px;background:#fff;box-shadow:inset 0 0 0 9px #bcc6dc}.zoom .set .dot{background:var(--c);box-shadow:none}
 .zoom .dot svg{width:92px;height:92px;color:var(--navy)}.zoom .dot .app{--s:166px}
 .zoom .dot::after{border-color:var(--navy);inset:-11px}

@@ -89,8 +89,9 @@ const spread=()=>{const map=R.keys.map(k=>S.all[k]);if(kept)kept=map;else S.map=
 const P=()=>S.look==='pills';
 const Z=()=>S.look==='zoom'&&(S.remote||S.tour>0)&&!['menu','intro','splash'].includes(S.scene); // the drawing fills the right side, and the dots lie on its app buttons
 function fly(from){ // the remote's app buttons, or the big logo's dots, become the six on the screen
-  if(still.matches||!from&&!S.remote)return;
+  if(still.matches||!from&&!S.remote&&!Z())return;
   $('panel').animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],620); // the dots pass here first
+  if(Z()&&!from)return; // they come with the remote
   const wide=P()&&!from&&R.look==='pills',W=P()?208.5:Z()?135.5:N===2?180:116,H=P()?104:W;from=from||R.at.map(([x,y])=>[1624+x,150+y,R.r]);
   $('dots').classList.add('flying');clearTimeout(landing);landing=setTimeout(()=>$('dots').classList.remove('flying'),300);
   [...$('dots').children].forEach((k,i)=>{const cx=$('dots').offsetLeft+k.offsetLeft+W,cy=$('dots').offsetTop+k.offsetTop+H;
@@ -115,12 +116,25 @@ function roll(el,text,on){
   run.animate([{transform:'none'},{transform:'none',offset:at},{transform:`translateX(${-far}px)`}],t);
   el.edge=el.animate([{'--edge':1},{'--edge':1,offset:at},{'--edge':0,offset:Math.min(at+.04,.9)},{'--edge':0,offset:.97},{'--edge':1}],t);
 }
-const dress=()=>{for(const[c,on]of[['pills',P()],['zoom',Z()],['duo',N===2]])$('stage').classList.toggle(c,on)};
+const dress=()=>{for(const[c,on]of[['pills',P()],['zoom',Z()],['duo',N===2]])$('stage').classList.toggle(c,on);
+  if(Z()||S.scene==='home')$('home').classList.toggle('zoom',Z())}; // on the way out it keeps its look until it is gone
+/* Zoomed in, the dots are part of the drawn remote: whenever it moves, they move with it.
+   It grows from the small remote when that is on the screen, stands still when the logo's dots fly onto it, and glides in otherwise. */
+let last='',ride=[];
+function arrive(small){
+  ride.forEach(a=>a.cancel());ride=[];if(!Z()||still.matches)return;
+  const near='translate(-684px,-1781.4px) scale(4.6)',t={duration:700,easing:'cubic-bezier(.16,1,.3,1)'},go=(el,...k)=>ride.push($(el).animate(k,t));
+  if(last==='splash')return go('mine',{transform:near,opacity:0},{transform:near,opacity:1});
+  go('mine',{transform:small?'translate(0px,0px) scale(1)':'translate(-684px,-1081.4px) scale(4.6)'},{transform:near});
+  go('dots',{transform:small?'translate(605.35px,266.35px) scale(.21739)':'translate(0px,700px) scale(1)'},{transform:'translate(0px,0px) scale(1)'});
+  document.querySelectorAll('#mine .a').forEach(e=>ride.push(e.animate([{visibility:'visible'},{visibility:'visible'}],250))); // its own colours stay until the dots have faded in on them
+}
 function draw(){
-  dress();
+  const was=$('stage').classList.contains('zoom'),small=!$('mine').classList.contains('away');dress();
   const seen=S.scene==='intro'&&S.beat||S.scene==='home'&&S.tour||S.remote&&(S.scene==='home'||S.scene==='menu'&&S.m===1);
   $('home').classList.toggle('unnamed',!!S.first);
   $('mine').className=(S.scene==='intro'?'all bare':S.f>5?'all':'')+(S.power==='on'||S.tour?'':' asleep')+(seen?'':S.scene==='pick'||S.scene==='done'||S.scene==='menu'&&S.m!==1?' away quick':' away');$('home').classList.toggle('solo',!S.remote&&!S.tour);
+  if(was!==Z())arrive(small);last=S.scene;
   const ask=nextKey();document.querySelectorAll('#mine .hit').forEach(g=>g.classList.toggle('ask',g.dataset.hit===String(ask)));
   if(S.scene==='menu')drawMenu();
   document.querySelectorAll('#mine .a').forEach((a,i)=>a.classList.toggle('lit',i===S.f));
