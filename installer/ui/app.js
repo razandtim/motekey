@@ -120,7 +120,7 @@ const offline='GitHub did not answer. Check that this PC is online, then try aga
 $('upd').onclick=async()=>{const n=$('news'),b=$('upd');if(b.disabled)return;b.disabled=true;n.textContent='Checking';dance();const all=await releases();b.disabled=false;
  if(!all)return n.textContent=offline;
  if(!found){n.textContent=`You have the newest installer. The newest motekey is ${info.app}.`;
-  const t=all.find(r=>r.prerelease&&r.assets.some(a=>a.name==='motekey.apk')&&newer(r.tag_name.replace(/^v/,''),info.app));
+  const t=all.filter(r=>r.prerelease&&r.assets.some(a=>a.name==='motekey.apk')&&newer(r.tag_name.replace(/^v/,''),info.app)).sort((a,b)=>a.published_at<b.published_at?1:-1)[0]; // by date: betas 1 to 3 were called 1.1, 1.2 and 1.2.1
   if(t){const v=t.tag_name.replace(/^v/,''),l=el('button','Try '+named(v));l.className='link';l.onclick=()=>use(v);n.append(` A beta version is out too. `,l)}return}
  const l=el('button','Update now');l.className='link';l.onclick=update;n.replaceChildren(`Installer ${found.v} is here. `,l)};
 /* Gets the newer installer, which takes the place of this one and opens by itself */
