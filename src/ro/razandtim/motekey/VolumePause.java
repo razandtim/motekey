@@ -6,40 +6,54 @@ package ro.razandtim.motekey;
  * (KeyboardInterceptor and PhoneWindowManager in Android's source). So a held button gives one step, and an app
  * cannot add the others. What does work: once the volume moves, stop watching the buttons until it rests again.
  * The first press is then one step, and the next one can be held.
+ *
+ * Android's message that the volume moved starts this, but cannot say when it ends: on a Chromecast HD (Android 14)
+ * none came in time during a hold, and watching again cut the hold off. So while it waits, it reads the volume itself.
  */
 final class VolumePause {
     /** What it needs from Android, so that it can be tested without it. */
     interface Tv {
         void watch(boolean buttons);
+        int level();
         void later(Runnable r, long ms);
         void cancel(Runnable r);
     }
 
-    static final long REST = 2000; // ms without a change
+    static final long REST = 3000; // ms without a change
+    static final long LOOK = 200;
 
     private final Tv tv;
     private boolean paused;
+    private int level;
+    private long rested;
 
     VolumePause(Tv tv) { this.tv = tv; }
 
-    private final Runnable resume = new Runnable() {
+    private final Runnable look = new Runnable() {
         @Override public void run() {
+            int now = tv.level();
+            rested = now == level ? rested + LOOK : 0;
+            level = now;
+            if (rested < REST) {
+                tv.later(this, LOOK);
+                return;
+            }
             paused = false;
             tv.watch(true);
         }
     };
 
     void moved() {
-        if (!paused) {
-            paused = true;
-            tv.watch(false);
-        }
-        tv.cancel(resume); // watching again in the middle of a hold would end it
-        tv.later(resume, REST);
+        rested = 0;
+        if (paused) return;
+        paused = true;
+        level = tv.level();
+        tv.watch(false);
+        tv.later(look, LOOK);
     }
 
     void stop() {
         paused = false;
-        tv.cancel(resume);
+        tv.cancel(look);
     }
 }

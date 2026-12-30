@@ -23,7 +23,11 @@ public class KeyService extends AccessibilityService {
 
     private final VolumePause volume = new VolumePause(new VolumePause.Tv() {
         private final Handler main = new Handler(Looper.getMainLooper());
-        @Override public void watch(boolean buttons) { watchButtons(buttons); }
+        @Override public void watch(boolean buttons) {
+            watchButtons(buttons);
+            Log.i("motekey", buttons ? "Volume rests, watching the buttons again" : "Volume moved, not watching the buttons");
+        }
+        @Override public int level() { return getSystemService(AudioManager.class).getStreamVolume(AudioManager.STREAM_MUSIC); }
         @Override public void later(Runnable r, long ms) { main.postDelayed(r, ms); }
         @Override public void cancel(Runnable r) { main.removeCallbacks(r); }
     });
