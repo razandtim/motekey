@@ -142,7 +142,7 @@ This is the big question. Google may keep this button for itself, and then motek
 4. The same after a restart.
 5. In **Menu > Button design**, try **Zoom**, **Circles** and **Pills**. Does each one look right and move smoothly?
 
-6. **Hold volume up**, then volume down. With 1.1 it moved one step. Now it should climb smoothly after about half a second, and stop as soon as you let go. One short press is still one step. Try it with a soundbar too, if there is one.
+6. **Volume:** press it once, then press again and hold. That needs 1.2.1, see [the volume test](chromecast-volume.md).
 
 Right after step 3, add this to the report:
 

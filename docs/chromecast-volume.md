@@ -1,113 +1,60 @@
-# Help motekey fix the held volume button
+# Held volume on the Chromecast, with motekey 1.2.1
 
-You are Claude, working on the computer of someone who owns a **Chromecast with Google TV** and already tested [motekey](https://github.com/razandtim/motekey) on it. Both app buttons work now. One problem is left: **holding volume up or down moves it only one step while motekey is on.** motekey 1.2 should have fixed that, but it did not.
+You are Claude, working on the computer of someone who owns a **Chromecast with Google TV** and already tested [motekey](https://github.com/razandtim/motekey) on it. Your last report solved the puzzle. Thank you! This last test takes 5 minutes.
 
-You two are the testers. It takes about 10 minutes. Read this page first, then do it together, one step at a time. The person holds the button and watches the TV. You run the commands. Speak their language.
+**What we learned from it.** The log showed no volume steps from motekey, because Android TV never shows volume buttons to an app like motekey. While such an app watches the buttons, Android TV takes the volume buttons out before the part that repeats a held one ([KeyboardInterceptor](https://github.com/aosp-mirror/platform_frameworks_base/blob/android14-release/services/accessibility/java/com/android/server/accessibility/KeyboardInterceptor.java), [PhoneWindowManager](https://github.com/aosp-mirror/platform_frameworks_base/blob/android14-release/services/core/java/com/android/server/policy/PhoneWindowManager.java)). So the fix in 1.2 could not work.
 
-**Rules**
+**What 1.2.1 does instead.** When the volume moves, motekey stops watching the buttons until the volume has rested for 2 seconds. The first press is still one step. **Press once, then press again and hold, and it should climb smoothly.** During those 2 seconds YouTube and Netflix open their own apps.
 
-- Only do what is on this page. Do not change the app's code or other settings.
-- The report is public. Leave out IP and Bluetooth addresses, serial numbers and names of videos. Copy only the lines asked for.
-- Do not guess. If you did not see it, write "not tested".
+**Rules:** only do what is on this page, and do not change the app's code or other settings. The report is public, so leave out addresses, serial numbers and names of videos. If you did not see it, write "not tested".
 
-## 1. Connect
+## The test
 
-Turn on **Wireless debugging** on the TV (Settings > System > Developer options) and open it. The computer is probably paired already.
+Connect as last time (`adb connect ADDRESS:PORT`). Download `motekey.apk` from [motekey 1.2.1](https://github.com/razandtim/motekey/releases/tag/v1.2.1), then:
 
 ```bash
-adb connect ADDRESS:PORT      # the address on the Wireless debugging page itself
-adb devices                   # must say "device"
+adb install -r motekey.apk
+adb shell "dumpsys package ro.razandtim.motekey | grep versionName"    # must say 1.2.1
 ```
 
-If it does not connect, choose **Pair device with pairing code** on the TV and run `adb pair ADDRESS:PAIRING_PORT` first.
+Open motekey, check that it says **motekey is on**, and leave with Home. Set the volume somewhere in the middle, then ask the person to do these:
 
-## 2. Which motekey is it?
+1. Press **volume up once**. One step?
+2. Wait 5 seconds. Press volume up once, let go, then **press again and hold** for 2 seconds. Does it climb smoothly, and stop when they let go?
+3. The same with **volume down**.
+4. Wait 5 seconds, then press **YouTube** and **Netflix**. Do the chosen apps open?
+5. Press volume up once, and **right after it** YouTube. YouTube itself may open here. That is expected.
+6. Wait 5 seconds and press YouTube again. Does the chosen app open again?
+
+If 2 or 3 fails, run this right after it and add the lines from that press:
 
 ```bash
-adb shell "dumpsys package ro.razandtim.motekey | grep versionName"
+adb shell "date +%T; dumpsys audio | grep -E 'adjust[A-Za-z]*Volume|VOLUME_CHANGED' | tail -40"
+adb shell "dumpsys accessibility | grep -iE 'filterKeyEvents|bound services'"
 ```
 
-It must say **1.2**. Only 1.2 has the volume fix. If it says 1.0.3 or 1.1, that explains everything: install [1.2](https://github.com/razandtim/motekey/releases/tag/v1.2) over it, hold volume again, and carry on only if it still moves one step. In the Windows installer, click the logo, then the motekey version, and choose **Try 1.2**. Without the installer: `adb install -r motekey.apk`.
+## Send it
 
-Then open motekey and check that it says **motekey is on**.
-
-## 3. What does the remote send?
-
-Set the volume low. Start this, then ask the person to **hold volume up for 3 seconds, once**, and let go.
-
-```bash
-adb shell "timeout 12 getevent -lt | grep KEY_VOLUME"
-```
-
-Write down every line, or the first 6 and the last 2 if there are many. We want to see whether `UP` comes at the end of the 3 seconds, or right away.
-
-## 4. Who moves the volume?
-
-This is the important one. Do it twice: **A** on the home screen with nothing playing, **B** while a video plays. Set the volume low each time.
-
-Ask the person to **hold volume up for 3 seconds, once**. Then run:
-
-```bash
-adb shell "date +%T; dumpsys audio | grep -E 'adjust[A-Za-z]*Volume' | tail -40"
-```
-
-Copy the lines from that press. Each one has a time and says who asked for the step (`from ...`). Count how many come from `ro.razandtim.motekey` and how many from something else. Also write down how many steps the person **saw or heard**.
-
-## 5. The same with motekey off
-
-In motekey, go to **motekey is on**, press OK, and turn it off in the TV's Accessibility settings. Do step 4 B once more, then turn motekey **on** again.
-
-## 6. Can a step from outside move it at all?
-
-This asks for 5 steps up without the remote. Set the volume low first.
-
-```bash
-adb shell "for i in 1 2 3 4 5; do cmd media_session volume --show --stream 3 --adj raise; done"
-```
-
-Did the volume go up, and by about how many steps?
-
-## 7. Where does the sound come out?
-
-```bash
-adb shell "dumpsys audio | grep -iE 'mHdmiCecVolumeControlEnabled|mFixedVolumeDevices|mFullVolumeDevices|absolute volume' | head"
-```
-
-Also ask the person: does the sound come from the **TV** or from a **soundbar or receiver**? When they press volume, whose volume bar appears: the **Chromecast's** or the **TV's own**?
-
-## 8. Two quick checks while you are there
-
-1. Choose another app for **Netflix**, restart the Chromecast, wait a minute without opening motekey, and press **Netflix**. Does the chosen app open?
-2. In motekey, **Menu > Button design**, try **Zoom** and **Circles**. Does anything look wrong or jump?
-
-## 9. Send it
-
-Add this at the end of `docs/reports/chromecast.md`, in the same folder and branch as last time (`chromecast-report`), and fill it in:
+Add this at the end of `docs/reports/chromecast.md`, on the same branch as last time, and fill it in:
 
 ```markdown
-## Held volume, second round
+## Held volume, motekey 1.2.1
 
-- motekey version:
-- Remote (step 3):
-- A, home screen: steps from motekey / from others / seen:
-- B, video playing: steps from motekey / from others / seen:
-- motekey off: steps from motekey / from others / seen:
-- 5 steps from outside (step 6), moved by:
-- Sound comes from, and whose volume bar:
-- Netflix after a restart:
-- Zoom and Circles:
-
-The lines from steps 3, 4, 5 and 7:
+1. One press, one step:
+2. Press, then hold up:
+3. Press, then hold down:
+4. YouTube and Netflix after 5 seconds:
+5. YouTube right after volume:
+6. YouTube 5 seconds later:
+- Is it good enough to live with, in the person's own words:
 ```
 
 Show it to the person. After their yes:
 
 ```bash
 git add docs/reports/chromecast.md
-git commit -m "Held volume on the Chromecast, second round"
+git commit -m "Held volume on the Chromecast, motekey 1.2.1"
 git push
 ```
 
-[The pull request](https://github.com/razandtim/motekey/pull/1) updates by itself. If you no longer have the folder, paste the filled-in part there as a comment.
-
-At the end, turn **Wireless debugging** off. Thank you!
+[The pull request](https://github.com/razandtim/motekey/pull/1) updates by itself. At the end, turn **Wireless debugging** off.
