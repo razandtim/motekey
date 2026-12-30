@@ -58,8 +58,16 @@ final class Release {
         return new ArrayList<String>(best.subList(0, Math.min(MAX_NOTES, best.size())));
     }
 
-    /** Compares versions like 2.0 and 2.10.1 number by number. */
+    /** Compares versions like 2.0 and 2.10.1 number by number. A trial like 2.0-beta.3 comes before 2.0 itself (semver.org). */
     static boolean isNewer(String candidate, String installed) {
+        String[] c = candidate.split("-", 2), d = installed.split("-", 2);
+        if (numbersNewer(c[0], d[0])) return true;
+        if (numbersNewer(d[0], c[0]) || c.length == 1 && d.length == 1) return false;
+        if (c.length == 1 || d.length == 1) return c.length == 1;
+        return numbersNewer(c[1], d[1]);
+    }
+
+    private static boolean numbersNewer(String candidate, String installed) {
         String[] a = candidate.split("\\."), b = installed.split("\\.");
         for (int i = 0; i < Math.max(a.length, b.length); i++) {
             int x = i < a.length ? number(a[i]) : 0, y = i < b.length ? number(b[i]) : 0;

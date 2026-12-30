@@ -10,7 +10,7 @@ The installer updates itself, and reaches more TVs.
 - Update now gets the newest installer, puts it in place of the old one and opens it again
 - The first page says when a newer installer is out
 - Tries again by itself when GitHub does not answer
-- Updates also shows a trial version of motekey, when there is one
+- Updates also shows a beta version of motekey, when there is one
 
 ## 1.0, 2026-12-27
 

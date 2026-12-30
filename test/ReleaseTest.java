@@ -17,6 +17,12 @@ public class ReleaseTest {
         check(Release.isNewer("2.0.1", "2.0"), "2.0.1 > 2.0");
         check(!Release.isNewer("2.0", "2.0"), "same");
         check(!Release.isNewer("1.9", "2.0"), "older");
+        check(Release.isNewer("1.1", "1.1-beta.4"), "the finished one follows its trial");
+        check(!Release.isNewer("1.1-beta.4", "1.1"), "a trial is older than the finished one");
+        check(Release.isNewer("1.1-beta.10", "1.1-beta.9"), "beta 10 > beta 9");
+        check(!Release.isNewer("1.1-beta.4", "1.1-beta.4"), "same trial");
+        check(!Release.isNewer("1.0.3", "1.1-beta.4"), "1.0.3 < 1.1 beta");
+        check(Release.isNewer("1.1.1", "1.1-beta.4"), "1.1.1 > 1.1 beta");
         String good = "https://github.com/razandtim/motekey/releases/download/v2.1/motekey.apk";
         Release r = Release.parse(json("motekey.apk", good));
         check(r.version.equals("2.1") && r.apkUrl.equals(good), "parse");

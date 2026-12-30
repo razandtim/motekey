@@ -37,7 +37,7 @@ const looking='Keep the code open on the TV while you type.';
 const S=[
 {t:`<h1>Put motekey on your TV</h1><p>This installs motekey and turns it on. You only follow a few steps on the TV.</p><p>Your TV and this PC need to be on the <b>same Wi-Fi</b>.</p><p class="small">It also downloads <b>adb</b>, Google's Android tool. If Windows asks about it, choose <b>Allow</b>. By continuing you accept <a style="color:#fff" target="_blank" rel="noopener" href="https://developer.android.com/tools/releases/platform-tools">Google's terms</a>.</p>`,
  a:[['Start',()=>{host('prepare');go(1)}]],p:()=>tv(`<div class="home"><img src="logo.svg" alt=""></div>`),
- on(){offer();if(!old)return;$('t').querySelector('h1').textContent=`Put motekey ${old} on your TV`;$('t').querySelector('p').outerHTML=info.app&&newer(old,info.app)?'<p>This is a <b>trial version</b>, for testing before everyone gets it.</p>':'<p>This is an older version. If your TV has a newer one, it is removed first, <b>together with your button choices</b>.</p>';
+ on(){offer();if(!old)return;$('t').querySelector('h1').textContent=`Put motekey ${named(old)} on your TV`;$('t').querySelector('p').outerHTML=info.app&&newer(old,info.app)?'<p>This is a <b>beta version</b>, for testing before everyone gets it.</p>':'<p>This is an older version. If your TV has a newer one, it is removed first, <b>together with your button choices</b>.</p>';
   acts([['Start',()=>{host('prepare');go(1)}],['Use the newest instead',()=>use('')]])}},
 {t:`<h1>Unlock the developer menu</h1><ol><li><span>On the TV, open <b>Settings</b>, then <b>System</b>, then <b>About</b>.</span></li><li><span>Go down to <b>Android TV OS build</b> and press <b>OK 7 times</b>.</span></li></ol>`,
  a:[['Done',()=>go(2)],['It is already unlocked',()=>go(2)]],
@@ -103,7 +103,9 @@ L.onpointerenter=e=>{if(e.pointerType==='mouse')dance()};
 L.onclick=()=>M.classList.contains('logs')?unlog():flip(!M.classList.contains('made'));
 /* Behind the logo: Updates, and what is new in every version. The texts are the releases on GitHub. */
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
-const newer=(a,b)=>{const[x,y]=[a,b].map(v=>v.split('.').map(Number));for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false};
+// a trial like 1.1-beta.4 comes before 1.1 itself, and is shown as 1.1 beta 4
+const newer=(a,b)=>{const[x,y]=[a,b].map(v=>{const[n,t]=v.split('-beta.'),p=n.split('.').map(Number);return[p[0]||0,p[1]||0,p[2]||0,t?+t:Infinity]});for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
+const named=v=>v.replace(/-beta\.(\d+)$/,' beta $1');
 // asks GitHub what is out, and turns the dots and Updates yellow when that includes a newer installer
 // a release GitHub calls a pre-release is a trial version: it is in the list, but never the newest
 let found=null,shown=0,opener=null;
@@ -119,7 +121,7 @@ $('upd').onclick=async()=>{const n=$('news'),b=$('upd');if(b.disabled)return;b.d
  if(!all)return n.textContent=offline;
  if(!found){n.textContent=`You have the newest installer. The newest motekey is ${info.app}.`;
   const t=all.find(r=>r.prerelease&&r.assets.some(a=>a.name==='motekey.apk')&&newer(r.tag_name.replace(/^v/,''),info.app));
-  if(t){const v=t.tag_name.replace(/^v/,''),l=el('button','Try '+v);l.className='link';l.onclick=()=>use(v);n.append(` A trial version is out too. `,l)}return}
+  if(t){const v=t.tag_name.replace(/^v/,''),l=el('button','Try '+named(v));l.className='link';l.onclick=()=>use(v);n.append(` A beta version is out too. `,l)}return}
  const l=el('button','Update now');l.className='link';l.onclick=update;n.replaceChildren(`Installer ${found.v} is here. `,l)};
 /* Gets the newer installer, which takes the place of this one and opens by itself */
 let updating=false;
@@ -129,13 +131,13 @@ async function update(){if(updating)return;const n=$('news');if(step===4&&M.clas
  const again=el('button','Try again');again.className='link';again.onclick=update;n.replaceChildren(`The installer did not update (${e[0]}). `,again,' or ',l)}
 // CHANGELOG.md in the same shape as the releases
 async function history(){const r=await host('history');return r.code?null:r.all.split(/^## /m).slice(1).map(t=>{const[,v,when,body]=/^([\d.]+), (\S+)([^]*)/.exec(t)||[];return{tag_name:v||'',published_at:when,body,own:true}}).filter(r=>r.tag_name)}
-function notes(r,first){const a=el('article',''),h=el('h2',(r.own?'Installer ':'motekey ')+r.tag_name.replace(/^v/,'')),when=new Date(r.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});let list=null,n=0;
- h.append(el('small',when+(first?', newest':r.prerelease?', trial version':'')));a.append(h);
+function notes(r,first){const a=el('article',''),h=el('h2',(r.own?'Installer ':'motekey ')+named(r.tag_name.replace(/^v/,''))),when=new Date(r.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});let list=null,n=0;
+ h.append(el('small',when+(first?', newest':r.prerelease?', beta version':'')));a.append(h);
  for(let line of(r.body||'').split(/\r?\n/)){line=line.trim().replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*|`/g,'');if(!line||/^How to install/.test(line))continue;
   const b=/^[-*]\s+(.*)/.exec(line),t=/^#+\s+(.*)/.exec(line);
   if(b){if(!list)a.append(list=el('ul',''));const i=el('li','');i.append(el('span',b[1]));i.style.setProperty('--c',C[n++%6]);list.append(i)}else{list=null;a.append(t?el('h3',t[1]):el('p',line))}}
 
- if(!first&&!r.own){const b=el('button',(r.prerelease?'Try ':'Install ')+r.tag_name.replace(/^v/,''));b.className='pick';b.onclick=()=>use(r.tag_name.replace(/^v/,''));a.append(b)}
+ if(!first&&!r.own){const b=el('button',(r.prerelease?'Try ':'Install ')+named(r.tag_name.replace(/^v/,'')));b.className='pick';b.onclick=()=>use(r.tag_name.replace(/^v/,''));a.append(b)}
  return a}
 /* An older version, for when a new one has a bug. Starts from the first screen, which says what that means. */
 async function use(v){await host('forget');const r=await host('use',{version:v});if(r.code)return;old=v;info.tv='';flip(false);go(0)}

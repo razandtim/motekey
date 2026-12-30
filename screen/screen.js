@@ -202,15 +202,17 @@ function panel(){
     return `<h2>${a?nm(a):KEYS[f]}</h2><p>${line}</p>${ok(a?'Choose another app':'Choose an app')}${live?'<div class="also">Or press an app button on your remote to jump to it.</div>':''}`}
   if(f===6)return {on:`<h2>motekey is on</h2><p>Your buttons open the apps you chose.</p>`,off:`<h2>motekey is off</h2><p>The app buttons do what the TV normally does. Turn it on in Accessibility settings.</p>`,
     stuck:`<h2>Not started yet</h2><p>motekey is turned on, but the TV has not started it. Run the installer from your PC again to allow it.</p>`}[S.power]+ok('Open Accessibility settings');
-  return `<h2>Menu</h2><p>${S.known?`<b>Version ${esc(S.next)} is ready to install.</b>`:'Updates, your remote, the tutorial and about.'}</p>${ok('Open the menu')}`;
+  return `<h2>Menu</h2><p>${S.known?`<b>Version ${nx()} is ready to install.</b>`:'Updates, your remote, the tutorial and about.'}</p>${ok('Open the menu')}`;
 }
-const v=()=>esc(S.have), nx=()=>esc(S.next);
+// 1.1-beta.4 is shown as 1.1 beta 4
+const named=v=>v.replace(/-beta\.(\d+)$/,' beta $1'), trial=()=>S.have.includes('-');
+const v=()=>esc(named(S.have)), nx=()=>esc(named(S.next));
 const act=(i,t)=>`<button class="act${S.b===i?' on':''}" tabindex="-1" data-b="${i}">${t}</button>`;
 function updates(){
-  return {idle:`<h2>Version ${v()}</h2><p>Installed on this TV.</p>${ok('Check for updates')}`,
+  return {idle:`<h2>Version ${v()}</h2><p>${trial()?'A beta, for testing. The finished version will show up here.':'Installed on this TV.'}</p>${ok('Check for updates')}`,
     checking:`<h2>Checking…</h2><p>Looking for a newer version on GitHub.</p>`,
-    latest:`<h2>Up to date</h2><p>${v()} is the latest version.</p>${ok('Check again')}`,
-    mine:`<h2>New in ${esc(S.mineOf)}</h2><ul>${S.mine.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${ok('Close')}`,
+    latest:`<h2>${trial()?'Nothing newer yet':'Up to date'}</h2><p>${trial()?`You have ${v()}. The finished version is not out yet.`:`${v()} is the latest version.`}</p>${ok('Check again')}`,
+    mine:`<h2>New in ${esc(named(S.mineOf))}</h2><ul>${S.mine.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${ok('Close')}`,
     soon:`<h2>Almost ready</h2><p>A new version is out, but it is still being prepared. Try again in a minute.</p>${ok('Try again')}`,
     offline:`<h2>No connection</h2><p>motekey could not reach GitHub. Check the TV’s internet, then try again.</p>${ok('Try again')}`,
     found:S.notes?`<h2>New in ${nx()}</h2><ul>${S.news.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><div class="acts">${act(1,'Update')}${act(2,'Close')}</div>`:`<h2>${nx()} is here</h2><p>You have ${v()}. Your buttons stay as they are.</p><div class="acts">${act(1,'Update')}${act(2,'Release notes')}</div>`,
@@ -227,7 +229,7 @@ function drawMenu(){
   const rows=[[I.down,'Updates',`<em>${v()}</em>`],[I.rem,'Show remote',`<i class="sw${S.remote?' y':''}"></i>`],[I.look,'Button design','<em></em>'],[I.play,'Tutorial',''],[I.info,'About','']];
   if(!$('items').children.length)$('items').innerHTML=rows.map((x,i)=>`<button class="item" tabindex="-1" data-m="${i}">${x[0]}<span>${x[1]}</span>${x[2]}</button>`).join('');
   [...$('items').children].forEach((b,i)=>b.classList.toggle('on',i===S.m&&!S.b));
-  const up=$('items').children[0];up.classList.toggle('new',S.known);up.querySelector('span').textContent=S.known?'New update':'Updates';up.querySelector('em').textContent=S.known?S.next:S.have;
+  const up=$('items').children[0];up.classList.toggle('new',S.known);up.querySelector('span').textContent=S.known?'New update':'Updates';up.querySelector('em').textContent=named(S.known?S.next:S.have);
   $('items').children[2].querySelector('em').textContent=LOOKS.find(([v])=>v===S.look)[1];
   $('items').querySelector('.sw').classList.toggle('y',S.remote);
   if($('info').classList.contains('slim')&&S.m!==1&&!still.matches)$('info').animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],280);
