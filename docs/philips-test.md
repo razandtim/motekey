@@ -8,6 +8,17 @@ You are Claude, working on the computer of someone who owns a **Philips TV with 
 
 The person presses buttons and looks at the TV. You run the commands and write things down. Speak their language, and tell them what each step does before you start it.
 
+## The TV
+
+We already have photos of its About page: **Philips 65PUS7906/12, Android TV 11, software TPM215E_R.101.000.198.158**. So step 1 is done: Android apps can run on it. If the About page of the TV in front of you says something else, write that in the report.
+
+What [others with this TV family](https://github.com/Gathin23/cleanyourtv/blob/main/examples/philips-50pud7406/debloat.txt) found on the same software, not tested by us:
+
+- "USB debugging" alone is enough to connect.
+- The Rakuten TV button can be caught by an app like motekey.
+- Such an app stops held volume from climbing. motekey has a way around that, which we test in the second round.
+- While USB debugging is on, the TV may not see USB sticks. Step 8 brings them back.
+
 ## The remote
 
 Black, with these at the top: Power, **Ambilight**, then four white app buttons, **Prime Video** and **YouTube**, **Netflix** and **Rakuten TV**. Below them Info, a magnifying glass and Sources, then the arrows. If theirs looks different, say how in the report.
@@ -17,20 +28,20 @@ Black, with these at the top: Power, **Ambilight**, then four white app buttons,
 | | What we found in other projects, on other Philips TVs | What only you can tell us |
 |---|---|---|
 | Netflix | Sends 632 on [two 2019 models](https://github.com/Gathin23/cleanyourtv/blob/main/examples/philips-tpm191e/README.md). Another app could catch it there. | The same here? |
-| Rakuten TV | 779 on the same two. On [another Philips](https://github.com/aradhyas8/Plume_Launcher/issues/181) it had the same Android key code, 249, as **Ambilight**. Only the scan code differed: 472 and 186. | Which of the two is yours? If they share a code, motekey must tell them apart, or Ambilight would open an app. |
-| Prime Video, YouTube | Nothing | Their codes |
+| Rakuten TV | 779 on the same two. On [another Philips with the same board](https://github.com/aradhyas8/Plume_Launcher/issues/181) it had the same Android key code, 249, as **Ambilight**. Only the scan code differed: 472 and 186. | Which of the two is yours? If they share a code, motekey must tell them apart, or Ambilight would open an app. |
+| Prime Video, YouTube | No codes | Their codes |
 | Volume | On those TVs, with an app like motekey on, holding volume moved only **one step**. | How it behaves now, so that we can compare later |
 
 ## Rules
 
 - **Only do what is on this page.** Do not install, uninstall or disable anything, do not change other settings, do not reset or update the TV.
-- **Keep private things out of the report.** It is public. Leave out IP addresses, Bluetooth and Wi-Fi addresses (`AA:BB:CC:DD:EE:FF`), serial numbers, the pairing code, account names and Wi-Fi names. Never paste a whole log, only the lines asked for.
+- **Keep private things out of the report.** It is public. Leave out IP addresses, Bluetooth and Wi-Fi addresses (`AA:BB:CC:DD:EE:FF`), serial numbers, the **Netflix ESN** from the About page, the pairing code, account names and Wi-Fi names. Never paste a whole log, only the lines asked for.
 - **Do not guess.** If you did not see it, write "not tested".
 - **Show the person the finished report before you push it.**
 
 ## 1. Is it the right kind of TV?
 
-Ask the person to look for the **Google Play Store** among the TV's apps. Philips also makes TVs with other systems, such as Titan OS and Saphi. Android apps like motekey cannot run on those.
+Ask the person to look for the **Google Play Store** among the TV's apps. Already answered for the 65PUS7906/12: yes, go on to step 2. For any other TV, check it, because Philips also makes TVs with other systems, such as Titan OS and Saphi. Android apps like motekey cannot run on those.
 
 - **Play Store is there:** go on.
 - **It is not there:** stop here. Tell the person that motekey cannot work on this TV, and that this is not their fault. Send only the first part of the report, or let them pass the answer on.
@@ -64,7 +75,7 @@ adb pair ADDRESS:PAIRING_PORT      # asks for the code
 adb connect ADDRESS:PORT           # the address on the Wireless debugging page itself. This port is a different one
 ```
 
-**If there is only "USB debugging":** turn it on. No cable is needed. Find the TV's IP address in its network settings. Then look at the TV, because it asks you to allow this computer:
+**If there is only "USB debugging"** (likely on this TV): turn it on. No cable is needed. Find the TV's IP address in its network settings. Then look at the TV, because it asks you to allow this computer:
 
 ```bash
 adb connect ADDRESS:5555
@@ -144,6 +155,6 @@ We write in that pull request when the test version is ready.
 
 ## 8. Clean up
 
-Turn off **Wireless debugging** or **USB debugging**, and **Developer options**, on the TV. It is safer without them. They only need them again for the second round.
+Turn off **Wireless debugging** or **USB debugging**, and **Developer options**, on the TV. It is safer without them. If a USB stick is not seen afterwards, restart the TV from its settings. They only need them again for the second round.
 
 Thank you! Without you two, this remote could not be added.
