@@ -57,10 +57,14 @@ Tested on **TCL 50C6K, 55C6K and 65C6K** with the **RC833A** Bluetooth remote. O
 
 </details>
 
-<a href="https://github.com/darianski143/motekey-tizen"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/motekey-tizen-logo-dark.svg">
-  <img src="assets/motekey-tizen-logo.svg" alt="motekey for Tizen" width="240">
-</picture></a>
+<p>
+  <a href="https://github.com/darianski143/motekey-tizen">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/motekey-tizen-logo-dark.svg">
+      <img src="assets/motekey-tizen-logo.svg" alt="motekey for Tizen" width="240">
+    </picture>
+  </a>
+</p>
 
 **Have a Samsung TV?** Try [motekey for Tizen](https://github.com/darianski143/motekey-tizen), made and maintained by [Darian](https://github.com/darianski143). It is experimental, and tested on one TV so far.
 
