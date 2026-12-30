@@ -23,11 +23,11 @@ const shot = name => execSync(`powershell -NoProfile -Command "Add-Type -A Syste
   console.log('window', await p.evaluate(() => innerWidth + 'x' + innerHeight + ' at ' + devicePixelRatio), '| needs', await p.evaluate(() => document.documentElement.scrollHeight));
   must(await p.evaluate(() => innerWidth >= 1036 && innerHeight >= 597), 'the window grows with the text size');
   must(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'no scroll bar at ' + await p.evaluate(() => devicePixelRatio * 100) + '%');
-  must(await p.locator('#ver').textContent() === '1.0', 'installer version'); await p.waitForFunction(() => document.getElementById('app').textContent, null, {timeout: 20000}); console.log('motekey', await p.locator('#app').textContent());
+  must(await p.locator('#ver').textContent() === '1.1', 'installer version'); await p.waitForFunction(() => document.getElementById('app').textContent, null, {timeout: 20000}); console.log('motekey', await p.locator('#app').textContent());
   await p.click('#logo'); await p.click('#upd'); await p.waitForFunction(() => !['', 'Checking'].includes(document.getElementById('news').textContent));
   must(/motekey is \d|is here/.test(await p.locator('#news').textContent()), 'Updates: ' + await p.locator('#news').textContent());
   await p.locator('.ver').last().click(); await p.waitForSelector('#all article'); must(await p.locator('#all article').count() >= 3, 'the list of all versions'); await wait(700); shot('1b-versions');
-  await p.click('#unlog'); await p.locator('.ver').first().click(); await p.waitForFunction(() => /Installer 1\.0/.test(document.getElementById('all').textContent)); must(true, "the installer's own list"); await wait(600); shot('1d-installer');
+  await p.click('#unlog'); await p.locator('.ver').first().click(); await p.waitForFunction(() => /Installer 1\.1/.test(document.getElementById('all').textContent)); must(true, "the installer's own list"); await wait(600); shot('1d-installer');
   await p.click('#unlog'); await p.click('#back'); await wait(500);
   await p.click('#logo'); await p.locator('.ver').last().click(); await p.getByRole('button', {name: 'Install 1.0', exact: true}).click(); await h1('Put motekey 1.0 on your TV'); must(true, 'an older version can be chosen'); await wait(600); shot('1c-older');
   await p.click('text=Use the newest instead'); await h1('Put motekey on your TV'); await wait(300);
@@ -36,7 +36,9 @@ const shot = name => execSync(`powershell -NoProfile -Command "Add-Type -A Syste
   must(await p.locator('.tag').count() === 0, "Google's tools are here and their server runs"); shot('2-looking');
   const dir = path.join(os.tmpdir(), 'motekey-installer-' + app.pid), tools = path.join(dir, 'tv', 'platform-tools');
   console.log(execSync(`"${path.join(tools, 'adb.exe')}" version`).toString().split('\n')[1]); console.log('adb key while open:', fs.existsSync(key));
-  await p.click('text=Type the address instead', {timeout: 30000}); await p.fill('#ip', 'tv'); await p.fill('#tvport', '1'); await p.click('text=Connect');
+  await p.click('#nowd'); await h1('Use USB debugging instead'); must(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'no scroll bar on the USB debugging page');
+  await p.fill('#ip', 'tv'); await p.click('text=Connect'); await p.waitForFunction(() => document.getElementById('no').textContent); must(true, 'a wrong address is refused there too'); shot('2a-usb'); await p.click('#prev'); await h1('Turn on Wireless debugging');
+  await p.click('text=Type the address instead', {timeout: 60000}); await p.fill('#ip', 'tv'); await p.fill('#tvport', '1'); await p.click('text=Connect');
   await p.waitForFunction(() => document.getElementById('no').textContent); must(true, 'a wrong address is refused');
   execSync('taskkill /F /IM adb.exe'); await wait(1000); fs.cpSync(fake, tools, {recursive: true}); fs.writeFileSync(path.join(tools, 'scenario.txt'), 'two TVs');
   await p.fill('#ip', '192.168.0.24'); await p.fill('#tvport', '37045'); await p.click('text=Connect'); await h1('Type the code from your TV');

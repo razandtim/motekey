@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -21,15 +23,27 @@ namespace Motekey
         const string Home = "installer.motekey.invalid", Title = "motekey installer";
         static readonly string Temp = Path.Combine(Path.GetTempPath(), "motekey-installer-" + Process.GetCurrentProcess().Id);
 
+        static readonly string Here = AppDomain.CurrentDomain.BaseDirectory;
+        static string next; // the newer installer to start once this one is gone
+        static bool updated;
+
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            updated = args.Contains("--updated");
+            Task.Run(() => { for (var i = 0; i < 40 && !Update.Tidy(Here); i++) Thread.Sleep(250); }); // the old one may take a moment to close
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             RemoveOld();
             try { Run(); }
             catch (Exception e) when (e is FileNotFoundException || e is DllNotFoundException) // opened inside the zip, without the files next to it
             {
                 MessageBox.Show("Some of the installer's files are missing.\n\nRight-click the zip, choose Extract All, then open motekey-installer from the new folder.", Title);
+            }
+            if (next == null) return;
+            try { Process.Start(new ProcessStartInfo(next, "--updated") { UseShellExecute = false }); }
+            catch (Win32Exception) // an antivirus program may have taken it
+            {
+                MessageBox.Show("The new installer is here, but Windows did not open it.\n\nOpen motekey-installer again, or download it from github.com/razandtim/motekey.", Title);
             }
         }
 
@@ -168,11 +182,12 @@ namespace Motekey
                     case "info":
                         answer["version"] = Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
                         answer["pc"] = Pc();
+                        answer["updated"] = updated;
                         break;
                     case "releases": answer["all"] = await installer.Releases(); break;
                     case "history":
                         var history = await installer.History();
-                        if (history == "") using (var r = new StreamReader(Resource("CHANGELOG.md"))) history = r.ReadToEnd(); // ours, up to this version
+                        if (!history.Contains("\n## " + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + ",")) using (var r = new StreamReader(Resource("CHANGELOG.md"))) history = r.ReadToEnd(); // offline, or GitHub does not know this version yet: ours
                         answer["all"] = history;
                         break;
                     case "use": installer.Use(arg("version")); break;
@@ -182,6 +197,7 @@ namespace Motekey
                         answer["found"] = await installer.Find(looking.Token);
                         break;
                     case "address": StopLooking(); installer.Address(arg("ip"), arg("port")); break;
+                    case "usb": StopLooking(); installer.UsbAddress(arg("ip")); break;
                     case "pair": await installer.Pair(arg("code"), arg("port")); break;
                     case "step":
                         answer["on"] = await installer.Step(int.Parse(arg("n")));
@@ -190,6 +206,10 @@ namespace Motekey
                         break;
                     case "off": await installer.TurnOff(); break;
                     case "forget": StopLooking(); await installer.Forget(); break;
+                    case "update":
+                        next = await installer.GetInstaller(arg("url"), arg("digest"), Here);
+                        Close(); // Main starts the new one
+                        break;
                     case "close": Close(); break;
                 }
                 return answer;
