@@ -45,7 +45,7 @@ const REMOTES={
 let R,KEYS,N,GOAL,MANY; // the remote on screen, the names of its app buttons, how many, the tutorial's one, and how many in a word
 const BY=$('by').innerHTML;
 const svg=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I={all:svg([5,12,19].flatMap(y=>[5,12,19].map(x=>`<circle cx="${x}" cy="${y}" r="2.1" fill="currentColor" stroke="none"/>`)).join('')),to:svg('<path d="M4 12h15M13 6l6 6-6 6"/>',2.4),look:svg('<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><rect x="4" y="14" width="16" height="6" rx="3"/><path d="M12 14v6"/>'),tv:svg('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'),check:svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>',2.6),alert:svg('<path d="M12 7v6.5M12 17.4v.1"/>',3),
+const I={all:svg([5,12,19].flatMap(y=>[5,12,19].map(x=>`<circle cx="${x}" cy="${y}" r="2.1" fill="currentColor" stroke="none"/>`)).join('')),to:svg('<path d="M4 12h15M13 6l6 6-6 6"/>',2.4),prev:svg('<path d="M14.5 6l-6 6 6 6"/>',2.6),next:svg('<path d="M9.5 6l6 6-6 6"/>',2.6),look:svg('<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><rect x="4" y="14" width="16" height="6" rx="3"/><path d="M12 14v6"/>'),tv:svg('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'),check:svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>',2.6),alert:svg('<path d="M12 7v6.5M12 17.4v.1"/>',3),
  power:svg('<path d="M12 4v8M7 7a7 7 0 1 0 10 0"/>'),down:svg('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),play:svg('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>'),menu:svg('<path d="M5 7h14M5 12h14M5 17h14"/>'),info:svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/>'),rem:svg('<rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M10.5 14.5h.01M13.5 14.5h.01M10.5 17.5h.01M13.5 17.5h.01"/>'),back:svg('<path d="M19 12H5m6-6-6 6 6 6"/>'),house:svg('<path d="m4 11 8-7 8 7v9h-5v-6H9v6H4z"/>'),
  u:svg('<path d="m6 15 6-6 6 6"/>'),d:svg('<path d="m6 9 6 6 6-6"/>'),l:svg('<path d="m15 6-6 6 6 6"/>'),r:svg('<path d="m9 6 6 6-6 6"/>')};
 const start=JSON.parse(Native.start()); // {first, remote, version}
@@ -322,43 +322,57 @@ function grow(open){
 }
 function show(s){if(s!=='pick')calm();S.scene=s;for(const n of['home','menu','pick','done','splash','intro'])$(n).classList.toggle('off',n!==s);draw()}
 /* The Apps button is the way to all apps, so one button always keeps it. Give the button that has it something else,
-   and All apps moves on by itself: to TV+, or else to another button nobody has changed yet. */
+   and All apps moves on: to the button picked in the warning, which starts at TV+, or else at one nobody has changed yet. */
 const has=i=>i===R.warn?!S.map[i]||S.map[i]===ALL:S.map[i]===ALL;
-function moves(f,app){ // everything that changes when button f gets this app
+function moves(f,app,pick){ // everything that changes when button f gets this app
   const go=[[f,app]];
   if(R.warn==null||S.tour||!S.hub)return go;
   if(f===R.warn&&!app)S.map.forEach((a,i)=>{if(i!==f&&a===ALL)go.push([i,null])}); // back home: the button that kept it is free again
   if(!has(f)||app===ALL||f===R.warn&&!app||S.map.some((a,i)=>i!==f&&has(i)))return go;
-  const spare=[4,2,1,0].filter(i=>i!==f&&i!==R.warn),to=f===R.warn?spare.find(i=>!S.map[i])??4:R.warn;
+  const spare=[4,2,1,0].filter(i=>i!==f&&i!==R.warn),to=pick??(f===R.warn?spare.find(i=>!S.map[i])??4:R.warn);
   go.push([to,to===R.warn?null:ALL]);return go;
 }
 const risky=()=>{const f=S.f,a=opts()[S.row].app;return has(f)&&!(f===R.warn&&!a)&&(S.hub?moves(f,a).length>1:f===R.warn)};
 /* "Careful!": the whole screen turns into a warning, and All apps is carried to its new button on the drawn remote.
    OK has to be held for a second, so that a hasty press changes nothing. go: what would change. */
-const care={on:false,go:[],next:0,held:0};
+const care={on:false,go:[],to:null,next:0,held:0};
+const spot=i=>[1080+R.at[i][0]*3.1,-690+R.at[i][1]*3.1]; // a button of the big drawn remote
 function warn(){
-  const a=opts()[S.row].app,go=moves(S.f,a),[to]=go[1]||[],moved=to!=null,lost=moved&&S.map[to],k=3.1,X=1080,Y=-690,at=i=>[X+R.at[i][0]*k,Y+R.at[i][1]*k];
-  Object.assign(care,{on:true,go});$('care').getAnimations().forEach(x=>x.cancel());$('care').className='';
-  const chip=(i,b,c)=>`<span class="care-chip ${c}" style="left:${at(i)[0]-46}px;top:${at(i)[1]-46}px">${badge(b)}</span>`;
-  const tag=i=>`<span class="care-tag" style="${R.at[i][0]<100?`right:${1910-X}px`:`left:${X+190*k+21}px`};top:${at(i)[1]-44}px">${KEYS[i]}</span>`;
-  $('care').innerHTML=`<div class="care-burst"></div><div class="care-words"><div class="care-alarm">${I.alert}</div><h2>Careful!</h2><p>${moved?`You need <b>${KEYS[S.f]}</b> to see all your apps. So motekey moves that to <b>${KEYS[to]}</b>${lost?`, instead of ${nm(lost)}`:''}.`:`<b>${KEYS[S.f]}</b> is the button that shows all your apps. To get it back, choose TV default.`}</p><div id="opts"></div></div>
-    <svg class="care-big" viewBox="0 0 200 1000" style="left:${X}px;top:${Y}px;width:${200*k}px;height:${1000*k}px" aria-hidden="true">${R.art}${R.at.map((p,i)=>`<path d="${R.shape(p,i)}" fill="${i===S.f||i===to?HUE[i]:'#8391b8'}"/>`).join('')}${moved?`<path class="ring" d="${R.shape(R.at[to],to,4)}" fill="none" stroke="#fff" stroke-width="3"/>`:''}</svg>
-    ${tag(S.f)}${moved?tag(to)+chip(to,ALL,'all'):''}${chip(S.f,a,'new')}`;
-  drawCare();
+  const go=moves(S.f,opts()[S.row].app),[to]=go[1]||[];
+  Object.assign(care,{on:true,go,to});$('care').getAnimations().forEach(x=>x.cancel());$('care').className='';
+  $('care').innerHTML=`<div class="care-burst"></div><div class="care-words"><div class="care-top"><div class="care-alarm">${I.alert}</div><h2>Careful!</h2></div><p>${to!=null?`<b>${KEYS[S.f]}</b> shows all your apps. That must not get lost, so pick the button that keeps it.`:`<b>${KEYS[S.f]}</b> is the button that shows all your apps. To get it back, choose TV default.`}</p><div id="keeper"></div><div id="opts"></div></div><div id="drawn"></div>`;
+  drawCare();drawKeeper();
   move('.care-burst',[{transform:'scale(0)'},{transform:'none'}],{duration:560,easing:'cubic-bezier(.3,0,.1,1)'});
   move('.care-words',[{opacity:0,transform:'translateY(50px)'},{opacity:1,transform:'none'}],{duration:520,delay:240});
   move('.care-alarm',[0,-16,14,-10,7,-4,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:760,delay:540,easing:'ease-out'});
   move('.care-big',[{transform:'translateY(600px)'},{transform:'none'}],{duration:760,delay:200});
   move('.care-tag',[{opacity:0},{opacity:1}],{duration:420,delay:800});
-  carry(moved?at(S.f).map((v,n)=>v-at(to)[n]):null,1100);
+  carry(S.f,1100);
+}
+function drawKeeper(){ // the button that keeps All apps: in words on the left, and on the drawn remote
+  const a=care.go[0][1],f=S.f,to=care.to,moved=to!=null;
+  const chip=(i,b,c)=>`<span class="care-chip ${c}" style="left:${spot(i)[0]-46}px;top:${spot(i)[1]-46}px">${badge(b)}</span>`;
+  const tag=i=>`<span class="care-tag" style="${R.at[i][0]<100?'right:830px':KEYS[i].length>6?'right:18px;padding:0 22px':'left:1690px'};top:${spot(i)[1]-44}px">${KEYS[i]}</span>`;
+  if(moved)$('keeper').innerHTML=`<button class="care-arrow" data-aim="-1" tabindex="-1">${I.prev}</button><div class="care-pick" style="--c:${HUE[to]}">${badge(ALL)}<span><b>${KEYS[to]}</b><span>Instead of ${S.map[to]?nm(S.map[to]):KEYS[to]}</span></span></div><button class="care-arrow" data-aim="1" tabindex="-1">${I.next}</button>`;
+  $('drawn').innerHTML=`<svg class="care-big" viewBox="0 0 200 1000" style="left:1080px;top:-690px;width:620px;height:3100px" aria-hidden="true">${R.art}${R.at.map((p,i)=>`<path d="${R.shape(p,i)}" fill="${i===f||i===to?HUE[i]:'#8391b8'}"/>`).join('')}${moved?`<path class="ring" d="${R.shape(R.at[to],to,4)}" fill="none" stroke="#fff" stroke-width="3"/>`:''}</svg>
+    ${tag(f)}${moved?tag(to)+chip(to,ALL,'all'):''}${chip(f,a,'new')}`;
+}
+function aim(d){ // left and right: the next button, from the top of the remote down
+  if(care.to==null)return;
+  const from=care.to,all=[4,0,1,2,3].filter(i=>i!==S.f);
+  care.to=all[(all.indexOf(from)+d+all.length)%all.length];care.go=moves(S.f,care.go[0][1],care.to);
+  clearTimeout(care.next);drawKeeper();$('live').textContent=$('keeper').textContent;
+  move('.care-pick',[{transform:`translateX(${d*40}px)`},{transform:'none'}],{duration:320});
+  carry(from,0,true);
 }
 const move=(q,frames,t)=>{if(!still.matches)$('care').querySelectorAll(q).forEach(e=>e.animate(frames,{fill:'backwards',easing:'cubic-bezier(.16,1,.3,1)',...t}))};
-function carry(by,delay){ // All apps lifts off its old button and lands on the new one, while the new app drops in. Shown again every few seconds
+function carry(from,delay,quick){ // All apps lifts off its old button and lands on the new one, while the new app drops in. Shown again every few seconds
   if(!care.on||still.matches)return;
-  if(by)move('.all',Array.from({length:21},(_,n)=>{const u=n/20,up=Math.sin(Math.PI*u);return{transform:`translate(${by[0]*(1-u)}px,${by[1]*(1-u)-up*150}px) scale(${1+up*.75}) rotate(${-up*14}deg)`}}),{duration:900,delay,easing:'cubic-bezier(.45,0,.2,1)'});
-  move('.new',[{opacity:0,transform:'translateX(420px) scale(1.5)'},{opacity:1,offset:.3},{opacity:1,transform:'none'}],{duration:620,delay:delay+430});
-  move('.ring',[{opacity:0,strokeWidth:1},{opacity:1,strokeWidth:6,offset:.3},{opacity:1,strokeWidth:3}],{duration:700,delay:delay+800});
-  care.next=setTimeout(()=>carry(by,0),delay+4600);
+  if(care.to!=null){const by=spot(from).map((v,n)=>v-spot(care.to)[n]);
+    move('.all',Array.from({length:21},(_,n)=>{const u=n/20,up=Math.sin(Math.PI*u);return{transform:`translate(${by[0]*(1-u)}px,${by[1]*(1-u)-up*(quick?70:150)}px) scale(${1+up*(quick?.35:.75)}) rotate(${-up*14}deg)`}}),{duration:quick?460:900,delay,easing:'cubic-bezier(.45,0,.2,1)'})}
+  if(!quick)move('.new',[{opacity:0,transform:'translateX(420px) scale(1.5)'},{opacity:1,offset:.3},{opacity:1,transform:'none'}],{duration:620,delay:delay+430});
+  move('.ring',[{opacity:0,strokeWidth:1},{opacity:1,strokeWidth:6,offset:.3},{opacity:1,strokeWidth:3}],{duration:700,delay:delay+(quick?300:800)});
+  care.next=setTimeout(()=>carry(S.f,0),delay+4600);
 }
 function drawCare(){
   const[[f,a]]=care.go;
@@ -372,6 +386,7 @@ function calm(){ // the warning goes away
 }
 function carePress(k){
   if(k==='back'){calm();return draw()}
+  if((k==='left'||k==='right')&&!$('care').classList.contains('holding'))return aim(k==='left'?-1:1);
   if(k==='ok'){letGo();$('care').classList.add('holding');care.held=setTimeout(agree,1000)}
 }
 function agree(){
@@ -419,7 +434,7 @@ function press(k,glow=true){
   const f=S.f,to=(Z()?{left:[7,0][f]??6,right:[1,1][f]??(f===6?7:0),up:f<N?f:0,down:f<N?7:f}:N===2?{left:f<N?0:6,right:f<N?1:7,up:f<N?f:f-6,down:f<N?f+6:f}:C5()&&f<N?{down:f+4,...FIVE[f]}:C2()?{left:f<N?(f%2?f-1:f):6,right:f<N?(f%2?f:f+1):7,up:f<2?f:f<N?f-2:f-8+(N&~1),down:f<N-2?f+2:f<N?f+8-N:f}:{left:f<6?(f%3?f-1:f):6,right:f<N?(f%3<2&&f+1<N?f+1:f):7,up:f<3?f:f<6?f-3:f-3,down:f<3?Math.min(f+3,N-1):f<6?(f===3?6:7):f})[k];
   if(to!==undefined&&to!==f){S.f=to;draw()}
 }
-$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(care.on)return b.className==='care-back'&&carePress('back');
+$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(care.on)return b.dataset.aim?aim(+b.dataset.aim):b.className==='care-back'&&carePress('back');
   if(b.dataset.b){S.b=+b.dataset.b;press('ok')}else if(b.dataset.row){S.row=+b.dataset.row;press('ok')}else if(b.dataset.f&&S.tour){if(+b.dataset.f===GOAL&&S.tour<3)press(S.tour===1?String(GOAL+1):'ok')}else if(b.dataset.f){S.f=+b.dataset.f;draw();press('ok')}else if(b.dataset.m){const m=+b.dataset.m;S.b=0;S.notes=false;if(m!==S.m){S.upd=rest();S.m=m;draw()}press('ok')}});
 $('stage').addEventListener('pointerdown',e=>{if(e.target.closest('.care-hold'))carePress('ok')});for(const t of['pointerup','pointercancel'])addEventListener(t,letGo);
 $('stage').addEventListener('wheel',e=>{if(S.scene!=='pick')return;e.preventDefault();if(Math.abs(e.deltaY)<4||e.timeStamp-spun<70)return;spun=e.timeStamp;press(e.deltaY>0?'down':'up')},{passive:false});
