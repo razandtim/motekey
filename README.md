@@ -60,7 +60,7 @@ Tested on **TCL 50C6K, 55C6K and 65C6K** with the **RC833A** Bluetooth remote. O
 
 ### Samsung TVs
 
-<p align="center"><a href="https://github.com/darianski143/motekey-tizen"><img src="assets/screens/samsung.png" alt="Have a Samsung TV? There is a motekey for it too. Get motekey for Tizen." width="880"></a></p>
+<p align="center"><a href="https://github.com/darianski143/motekey-tizen"><img src="assets/screens/samsung.png" alt="Have a Samsung TV? There is a motekey for it too. Get motekey for Tizen, by Darian." width="880"></a></p>
 
 <p align="center">Made and maintained by <a href="https://github.com/darianski143">Darian</a>. Experimental, and tested on one TV so far.</p>
 
