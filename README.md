@@ -11,6 +11,7 @@
   <a href="https://github.com/razandtim/motekey/releases/latest"><b>Download</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#works-with">Works with</a> ·
+  <a href="#samsung-tvs">Samsung TVs</a> ·
   <a href="#privacy">Privacy</a>
 </p>
 
@@ -57,16 +58,29 @@ Tested on **TCL 50C6K, 55C6K and 65C6K** with the **RC833A** Bluetooth remote. O
 
 </details>
 
-<p>
-  <a href="https://github.com/darianski143/motekey-tizen">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/motekey-tizen-logo-dark.svg">
-      <img src="assets/motekey-tizen-logo.svg" alt="motekey for Tizen" width="240">
-    </picture>
-  </a>
-</p>
+### Samsung TVs
 
-**Have a Samsung TV?** Try [motekey for Tizen](https://github.com/darianski143/motekey-tizen), made and maintained by [Darian](https://github.com/darianski143). It is experimental, and tested on one TV so far.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://github.com/darianski143/motekey-tizen">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/motekey-tizen-logo-dark.svg">
+          <img src="assets/motekey-tizen-logo.svg" alt="motekey for Tizen" width="320">
+        </picture>
+      </a>
+      <br><br>
+      <b>Have a Samsung TV? There is a motekey for it too.</b>
+      <br>
+      Made and maintained by <a href="https://github.com/darianski143">Darian</a>. Experimental, and tested on one TV so far.
+      <br><br>
+      <a href="https://github.com/darianski143/motekey-tizen"><b>Get motekey for Tizen</b></a>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/darianski143/motekey-tizen"><img src="assets/screens/tizen-home.png" alt="motekey on a Samsung TV, with the four app buttons next to a drawing of the Samsung remote"></a>
+    </td>
+  </tr>
+</table>
 
 ## Install
 
