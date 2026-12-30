@@ -353,7 +353,7 @@ function drawKeeper(){ // the button that keeps All apps: in words on the left, 
   const a=care.go[0][1],f=S.f,to=care.to,moved=to!=null;
   const chip=(i,b,c)=>`<span class="care-chip ${c}" style="left:${spot(i)[0]-46}px;top:${spot(i)[1]-46}px">${badge(b)}</span>`;
   const tag=i=>`<span class="care-tag" style="${R.at[i][0]<100?'right:830px':KEYS[i].length>6?'right:18px;padding:0 22px':'left:1690px'};top:${spot(i)[1]-44}px">${KEYS[i]}</span>`;
-  if(moved)$('keeper').innerHTML=`<button class="care-arrow" data-aim="-1" tabindex="-1">${I.prev}</button><div class="care-pick" style="--c:${HUE[to]}">${badge(ALL)}<span><b>${KEYS[to]}</b><span>Instead of ${S.map[to]?nm(S.map[to]):KEYS[to]}</span></span></div><button class="care-arrow" data-aim="1" tabindex="-1">${I.next}</button>`;
+  if(moved)$('keeper').innerHTML=`<button class="care-arrow" data-aim="-1" tabindex="-1">${I.prev}</button><div class="care-pick" style="--c:${HUE[to]}">${badge(ALL)}<span><b>${KEYS[to]}</b><span>${S.map[to]?`Instead of ${nm(S.map[to])}`:'Still on TV default'}</span></span></div><button class="care-arrow" data-aim="1" tabindex="-1">${I.next}</button>`;
   $('drawn').innerHTML=`<svg class="care-big" viewBox="0 0 200 1000" style="left:1080px;top:-690px;width:620px;height:3100px" aria-hidden="true">${R.art}${R.at.map((p,i)=>`<path d="${R.shape(p,i)}" fill="${i===f||i===to?HUE[i]:'#8391b8'}"/>`).join('')}${moved?`<path class="ring" d="${R.shape(R.at[to],to,4)}" fill="none" stroke="#fff" stroke-width="3"/>`:''}</svg>
     ${tag(f)}${moved?tag(to)+chip(to,ALL,'all'):''}${chip(f,a,'new')}`;
 }
