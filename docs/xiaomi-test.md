@@ -42,9 +42,9 @@ Open motekey on the TV and note what happens:
 
 1. **The picture.** Does it show the Xiaomi remote with five buttons: Xiaomi TV+ on top, then Netflix, Prime Video, YouTube and Apps? Is the name `Xiaomi RC` at the bottom?
 2. **The five buttons, in motekey.** Press each one. Does the right one get selected?
-3. **The five buttons, from the home screen.** Choose a different app for each one. For Apps, a warning must come first: note it, then go on. Then go Home, and press each. Does your app open? Does the old app flash up first? Does it open once, or several times?
+3. **The five buttons, from the home screen.** Choose a different app for each one. For Apps, a warning must come first: it says that All apps moves to another button, usually Xiaomi TV+. Note its words, then go on. Then go Home, and press each. Does your app open? Does the old app flash up first? Does it open once, or several times?
 4. **Inside another app**, such as YouTube, press all five again.
-5. **TV default.** Set the **Apps** button back to "TV default". Does it show all your apps again?
+5. **All apps on another button.** Press the button that got All apps, from the home screen and inside another app. Does it open the same list of apps that the Apps button opened before? This is the part we are least sure of. Then set **Apps** back to "TV default": does it show all your apps again, and is the other button back to "TV default" too?
 6. **Other buttons.** Home, Back, and the microphone must work as before.
 7. **Volume.** Hold volume up for two seconds without a short press before. Then press it once, wait a moment, and hold it. Does it climb smoothly, or stop after one step?
 8. **Menu > Button design.** Try Circles and Pills. Is anything cut off?

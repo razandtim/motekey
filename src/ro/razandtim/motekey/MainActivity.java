@@ -310,6 +310,7 @@ public class MainActivity extends Activity {
                                 .put("label", r.activityInfo.applicationInfo.loadLabel(pm).toString()));
                         }
                     }
+                    if (Buttons.allApps(MainActivity.this) != null) list.put(new JSONObject().put("pkg", Buttons.ALL_APPS).put("stamp", 0).put("label", "All apps"));
                     tell("apps", list);
                     Remote who = Remote.find(MainActivity.this);
                     tell("remote", who == null ? JSONObject.NULL : new JSONObject().put("name", who.name).put("model", who.model));

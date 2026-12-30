@@ -17,6 +17,7 @@ Filled in from [xiaomi-test.md](../xiaomi-test.md). No addresses, serial numbers
 | 3. From the home screen: Xiaomi TV+ | |
 | 3. From the home screen: Apps, and the warning | |
 | 4. Inside another app | |
+| 5. All apps on its new button, from the home screen and inside an app | |
 | 5. Apps back to TV default | |
 | 6. Home, Back, microphone | |
 | 7. Volume held, without a press before | |

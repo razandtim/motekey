@@ -26,7 +26,7 @@ const REMOTES={
     at:[[40,680],[100,680],[160,680],[40,740],[100,740],[160,740]],shape:round},
   // Measured from a photo of the remote that comes with the Xiaomi TV Stick 4K (2nd Gen): 200 wide, 889 high
   Xiaomi:{keys:[0,1,2,9,8],look:'pills',title:'Xiaomi Remote',pad:289,ring:84,back:[100,416,23],home:[161,416,23],r:16.5,key:'#fff',at:[[54.5,473.5],[145.5,473.5],[54.5,523.5],[145.5,523.5],[39,416]],shape:(p,i,g)=>i<4?pill(p,i,g):disc(p,i,g,23+(g||0)), // the fifth is the round TV+
-    warn:3, // changing Apps takes away the way to all apps, so motekey asks first
+    warn:3, // Apps, the way to all apps: motekey never lets that get lost (see moves)
     art:`<rect y="55" width="200" height="889" rx="27" fill="#53648f"/>${[[100,97.5,24],[100,161,24],[100,289,84],[100,416,23],[161,416,23]].map(d=>ci(...d,'#18223d')).join('')}${ci(100,289,37,'#2b3860')}<rect x="78" y="554" width="44" height="108" rx="22" fill="#18223d"/>
       <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path stroke="#ff9f43" d="M100 87v9M94 90.5a9 9 0 1 0 12 0"/><path stroke="#c3cde4" d="M108 416H92m6-6-6 6 6 6M100 571v12M94 577h12M94 639h12"/></g>
       <rect x="96.5" y="149" width="7" height="14" rx="3.5" fill="#4cc9f0"/><path fill="none" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round" d="M91.5 160a8.5 8.5 0 0 0 17 0M100 169v4"/>
@@ -45,7 +45,7 @@ const REMOTES={
 let R,KEYS,N,GOAL,MANY; // the remote on screen, the names of its app buttons, how many, the tutorial's one, and how many in a word
 const BY=$('by').innerHTML;
 const svg=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I={look:svg('<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><rect x="4" y="14" width="16" height="6" rx="3"/><path d="M12 14v6"/>'),tv:svg('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'),check:svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>',2.6),alert:svg('<path d="M12 7v6.5M12 17.4v.1"/>',3),
+const I={all:svg([5,12,19].flatMap(y=>[5,12,19].map(x=>`<circle cx="${x}" cy="${y}" r="2.1" fill="currentColor" stroke="none"/>`)).join('')),to:svg('<path d="M4 12h15M13 6l6 6-6 6"/>',2.4),look:svg('<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><rect x="4" y="14" width="16" height="6" rx="3"/><path d="M12 14v6"/>'),tv:svg('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'),check:svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>',2.6),alert:svg('<path d="M12 7v6.5M12 17.4v.1"/>',3),
  power:svg('<path d="M12 4v8M7 7a7 7 0 1 0 10 0"/>'),down:svg('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),play:svg('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>'),menu:svg('<path d="M5 7h14M5 12h14M5 17h14"/>'),info:svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/>'),rem:svg('<rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="8" r="2"/><path d="M10.5 14.5h.01M13.5 14.5h.01M10.5 17.5h.01M13.5 17.5h.01"/>'),back:svg('<path d="M19 12H5m6-6-6 6 6 6"/>'),house:svg('<path d="m4 11 8-7 8 7v9h-5v-6H9v6H4z"/>'),
  u:svg('<path d="m6 15 6-6 6 6"/>'),d:svg('<path d="m6 9 6 6 6-6"/>'),l:svg('<path d="m15 6-6 6 6 6"/>'),r:svg('<path d="m9 6 6 6-6 6"/>')};
 const start=JSON.parse(Native.start()); // {first, remote, version}
@@ -53,10 +53,11 @@ const start=JSON.parse(Native.start()); // {first, remote, version}
 // b: 0 the menu row, 1 Update, 2 Release notes. map: the package each button opens. job: what the updater is busy with.
 const S={scene:'',ready:0,tour:0,b:0,notes:false,f:0,m:0,remote:start.remote,known:false,all:Array(NAMES.length).fill(null),map:Array(6).fill(null),look:'',row:0,power:'on',upd:'idle',job:null,prog:0,have:start.version,next:'',news:[],mine:[],mineOf:'',who:null,apps:[],label:{},stamp:{}};
 const rest=()=>{S.b=0;S.notes=false;return S.job||(S.known?'found':'idle')};
-const missing=a=>a&&!S.apps.includes(a), nm=a=>esc(S.label[a]||a);
+const ALL='motekey:all-apps'; // chosen like an app: the TV's own list of all apps. The same word is in Buttons.java
+const missing=a=>a&&(a===ALL?!S.hub:!S.apps.includes(a)), nm=a=>esc(S.label[a]||a);
 const letters=new Set(); // apps whose icon could not be read show their first letter
 const letter=a=>`<span class="app">${esc((S.label[a]||a)[0])}</span>`;
-const badge=a=>!a?`<span class="app">${I.tv}</span>`:letters.has(a)?letter(a):`<img class="app" src="icon/${esc(a)}?${S.stamp[a]}" data-a="${esc(a)}" alt="">`;
+const badge=a=>a===ALL?`<span class="app grid">${I.all}</span>`:!a?`<span class="app">${I.tv}</span>`:letters.has(a)?letter(a):`<img class="app" src="icon/${esc(a)}?${S.stamp[a]}" data-a="${esc(a)}" alt="">`;
 document.addEventListener('error',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a){letters.add(a);e.target.outerHTML=letter(a)}},true);
 const ok=t=>`<div class="hint"><span class="cap">OK</span>${t}</div>`;
 
@@ -293,7 +294,7 @@ function update(){
   const get=S.known;S.b=0;S.notes=false;S.prog=0;S.upd=S.job=get?'loading':'checking';draw();
   get?Native.install():Native.check();
 }
-const opts=()=>[{app:null,label:'TV default'},...S.apps.map(a=>({app:a,label:S.label[a]}))];
+const opts=()=>[{app:null,label:'TV default'},...(R.warn!=null&&R.warn!==S.f&&S.hub&&!S.tour?[{app:ALL,label:'All apps'}]:[]),...S.apps.map(a=>({app:a,label:S.label[a]}))];
 function drawRows(){
   const cur=S.map[S.f],o=opts();
   $('rows').innerHTML=o.map((x,i)=>`<button tabindex="-1" data-row="${i}" class="row${i===S.row?' on':''}">${badge(x.app)}<span class="t">${esc(x.label)}</span><span class="used">${x.app?S.map.map((a,j)=>a===x.app&&j!==S.f?`<i style="--c:${HUE[j]}" title="${KEYS[j]}"></i>`:'').join(''):''}</span>${x.app===cur?I.check:''}</button>`).join('');
@@ -321,15 +322,28 @@ function grow(open){
   if(!open&&dot.firstElementChild)dot.firstElementChild.animate([{opacity:0},{opacity:0,offset:.68},{opacity:1}],480);
 }
 function show(s){S.scene=s;for(const n of['home','menu','pick','done','splash','intro'])$(n).classList.toggle('off',n!==s);draw()}
-// The Apps button is the way to all apps: say so before it changes
-const risky=()=>S.f===R.warn&&!S.map[S.f]&&S.row>0&&!S.sure;
+/* The Apps button is the way to all apps, so one button always keeps it. Give the button that has it something else,
+   and All apps moves on by itself: to TV+, or else to another button nobody has changed yet. */
+const has=i=>i===R.warn?!S.map[i]||S.map[i]===ALL:S.map[i]===ALL;
+function moves(f,app){ // everything that changes when button f gets this app
+  const go=[[f,app]];
+  if(R.warn==null||S.tour||!S.hub)return go;
+  if(f===R.warn&&!app)S.map.forEach((a,i)=>{if(i!==f&&a===ALL)go.push([i,null])}); // back home: the button that kept it is free again
+  if(!has(f)||app===ALL||f===R.warn&&!app||S.map.some((a,i)=>i!==f&&has(i)))return go;
+  const spare=[4,2,1,0].filter(i=>i!==f&&i!==R.warn),to=f===R.warn?spare.find(i=>!S.map[i])??4:R.warn;
+  go.push([to,to===R.warn?null:ALL]);return go;
+}
+const risky=()=>{const f=S.f,a=opts()[S.row].app;return !S.sure&&has(f)&&!(f===R.warn&&!a)&&(S.hub?moves(f,a).length>1:f===R.warn)};
 function warn(){
-  const a=opts()[S.row].app;S.sure=true;
-  $('say').innerHTML=`<h2>Careful!</h2><p class="long"><b>${KEYS[S.f]}</b> is the button that shows all your apps. After this it opens ${nm(a)} instead. To undo it, choose TV default.</p><div class="hint"><span class="cap">OK</span><span class="t">Use ${nm(a)} anyway</span></div><div class="hint"><span class="cap">Back</span><span class="t">Leave it as it is</span></div>`;
+  const a=opts()[S.row].app,go=moves(S.f,a),lost=go[1]&&S.map[go[1][0]];S.sure=true;
+  const row=([i,b],n)=>`<div class="move"><span class="from" style="--c:${HUE[i]}">${KEYS[i]}</span>${I.to}${badge(n?ALL:b)}<span class="t">${n?'All apps':b?nm(b):'TV default'}</span></div>`;
+  $('say').innerHTML=`<div class="alarm">${I.alert}</div><h2>Careful!</h2><p class="long">${go[1]?`<b>${KEYS[S.f]}</b> shows all your apps. You need that, so motekey moves it to <b>${KEYS[go[1][0]]}</b>${lost?`, instead of ${nm(lost)}`:''}.`:`<b>${KEYS[S.f]}</b> is the button that shows all your apps. To get it back, choose TV default.`}</p><div class="moves">${go.map(row).join('')}</div><div class="hint"><span class="cap">OK</span><span class="t">${go[1]?'Change both':`Use ${nm(a)} anyway`}</span></div><div class="hint"><span class="cap">Back</span><span class="t">Leave it as it is</span></div>`;
   $('live').textContent=$('say').textContent;
+  if(!still.matches){$('say').firstChild.animate([0,-14,12,-8,5,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:520,easing:'ease-out'});
+    [...$('say').querySelectorAll('.move')].forEach((m,i)=>m.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],{duration:340,delay:160+i*180,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}))}
 }
 function openPick(){S.row=Math.max(0,opts().findIndex(o=>o.app===S.map[S.f]));drawRows();grow(true);show('pick')}
-function closePick(save){if(save){S.map[S.f]=opts()[S.row].app;if(!S.tour){const k=R.keys[S.f];S.all[k]=S.map[S.f];Native.set(k,S.map[S.f],S.label[S.map[S.f]]||null)}}grow(false);show('home')}
+function closePick(save){if(save)for(const[i,a]of moves(S.f,opts()[S.row].app)){S.map[i]=a;if(!S.tour){const k=R.keys[i];S.all[k]=a;Native.set(k,a,S.label[a]||null)}}grow(false);show('home')}
 /* Hold OK on Updates: what is new in the version you have, with a little dance of the logo */
 const onUpdates=()=>S.scene==='menu'&&!S.m&&!S.tour&&S.upd!=='mine'&&S.upd!=='confirm'&&S.job!=='loading';
 function mine(u){
@@ -383,7 +397,7 @@ window.motekey={
   apps(list){ // [{pkg, label, stamp}] of everything that can be opened
     list.sort((a,b)=>a.label.localeCompare(b.label));letters.clear();
     const was=S.scene==='pick'?opts()[S.row].app:null;
-    S.apps=list.map(a=>a.pkg);for(const a of list){S.label[a.pkg]=a.label;S.stamp[a.pkg]=a.stamp}
+    S.apps=list.map(a=>a.pkg).filter(a=>a!==ALL);S.hub=S.apps.length<list.length;for(const a of list){S.label[a.pkg]=a.label;S.stamp[a.pkg]=a.stamp}
     if(S.scene==='pick'){S.row=Math.max(0,opts().findIndex(o=>o.app===was));drawRows()}
     S.ready|=1;if(S.scene)draw()},
   buttons(list){ // [{pkg, label}] per button, as saved

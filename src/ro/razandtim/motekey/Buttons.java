@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -26,6 +27,9 @@ final class Buttons {
     private static final int NETFLIX_TOO = 191;
     /** The Xiaomi remote's Netflix and Prime Video, in the same way. */
     private static final int NETFLIX_XIAOMI = 193, PRIME_XIAOMI = 194;
+
+    /** Chosen like an app: the TV's own list of all apps. The same word is in screen.js. */
+    static final String ALL_APPS = "motekey:all-apps";
 
     private Buttons() {}
 
@@ -74,7 +78,20 @@ final class Buttons {
         e.apply();
     }
 
+    /** What Android itself does for the Apps button (PhoneWindowManager.launchAllAppsAction), or null if this TV has no such list. */
+    static Intent allApps(Context c) {
+        PackageManager pm = c.getPackageManager();
+        ResolveInfo home = pm.resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0x00100000); // MATCH_SYSTEM_ONLY, which the SDK this builds against does not have yet
+        if (home == null) return null;
+        Intent i = new Intent(Intent.ACTION_ALL_APPS).setPackage(home.activityInfo.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        ResolveInfo list = pm.resolveActivity(i, 0);
+        if (list == null || !list.activityInfo.exported) return null;
+        String permission = list.activityInfo.permission;
+        return permission == null || c.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED ? i : null;
+    }
+
     static Intent launchIntent(Context c, String pkg) {
+        if (pkg.equals(ALL_APPS)) return allApps(c);
         PackageManager pm = c.getPackageManager();
         Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
         if (i == null) i = pm.getLaunchIntentForPackage(pkg);
