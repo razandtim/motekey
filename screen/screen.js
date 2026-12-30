@@ -26,6 +26,8 @@ const REMOTES={
     at:[[40,680],[100,680],[160,680],[40,740],[100,740],[160,740]],shape:round},
   // Measured from a photo of the remote that comes with the Xiaomi TV Stick 4K (2nd Gen): 200 wide, 889 high
   Xiaomi:{keys:[0,1,2,9,8],look:'pills',title:'Xiaomi Remote',pad:289,ring:84,back:[100,416,23],home:[161,416,23],r:16.5,key:'#fff',at:[[54.5,473.5],[145.5,473.5],[54.5,523.5],[145.5,523.5],[39,416]],shape:(p,i,g)=>i<4?pill(p,i,g):disc(p,i,g,23+(g||0)), // the fifth is the round TV+
+    // volume, one bar with two ends: each half lights up by itself, sign included
+    more:Object.fromEntries([['louder',585,'M78 607V576a22 22 0 0 1 44 0V607z','M100 571v12M94 577h12'],['quieter',631,'M78 609V640a22 22 0 0 0 44 0V609z','M94 639h12']].map(([k,y,half,sign])=>[k,[100,y,22,`<g><path d="${half}"/><path d="${sign}" fill="none" stroke="#18223d" stroke-width="3" stroke-linecap="round"/></g>`]])),
     warn:3, // Apps, the way to all apps: motekey never lets that get lost (see moves)
     art:`<rect y="55" width="200" height="889" rx="27" fill="#53648f"/>${[[100,97.5,24],[100,161,24],[100,289,84],[100,416,23],[161,416,23]].map(d=>ci(...d,'#18223d')).join('')}${ci(100,289,37,'#2b3860')}<rect x="78" y="554" width="44" height="108" rx="22" fill="#18223d"/>
       <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path stroke="#ff9f43" d="M100 87v9M94 90.5a9 9 0 1 0 12 0"/><path stroke="#c3cde4" d="M108 416H92m6-6-6 6 6 6M100 571v12M94 577h12M94 639h12"/></g>
@@ -78,7 +80,7 @@ function tap(k){ // the button dips and glows, and a ring spreads from it
 let peeking;
 function peek(on){clearTimeout(peeking);$('stage').classList.toggle('peek',on);if(on)peeking=setTimeout(()=>peek(false),1300)}
 function light(k){
-  if(!R||!R.more||!S.scene)return; // only for a remote drawn with these buttons
+  if(!R||!R.more||!SPOT[k]||!S.scene)return; // only for a remote drawn with this button
   if(!Z()||S.scene!=='home'||S.tour||SPOT[k][1]>340)return tap(k);
   const there=$('stage').classList.contains('peek');peek(true);
   there||still.matches?tap(k):setTimeout(()=>tap(k),260); // once it is in view
