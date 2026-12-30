@@ -43,6 +43,8 @@ A short tutorial lets you practice on the real screen. It is only practice, so y
 
 Tested on **TCL 50C6K, 55C6K and 65C6K** with the **RC833A** Bluetooth remote. Other TCL models may use the same button codes, but they are untested.
 
+**Have a Samsung TV?** Try [motekey for Tizen](https://github.com/darianski143/motekey-tizen), made and maintained by [Darian](https://github.com/darianski143). It is experimental, and tested on one TV so far.
+
 <details>
 <summary>Button codes</summary>
 
