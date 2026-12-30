@@ -40,7 +40,7 @@ If something fails, write down the `MK-` number and the message.
 
 Open motekey on the TV and note what happens:
 
-1. **The picture.** Does it show the Xiaomi remote with five buttons, the round Xiaomi TV+ and the four pills Netflix, Prime Video, YouTube and Apps? Is the name `Xiaomi RC` at the bottom?
+1. **The picture.** Does it show the Xiaomi remote with five buttons: Xiaomi TV+ on top, then Netflix, Prime Video, YouTube and Apps? Is the name `Xiaomi RC` at the bottom?
 2. **The five buttons, in motekey.** Press each one. Does the right one get selected?
 3. **The five buttons, from the home screen.** Choose a different app for each one. For Apps, a warning must come first: note it, then go on. Then go Home, and press each. Does your app open? Does the old app flash up first? Does it open once, or several times?
 4. **Inside another app**, such as YouTube, press all five again.

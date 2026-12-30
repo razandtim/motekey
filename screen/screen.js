@@ -96,7 +96,7 @@ function setRemote(model){
 const spread=()=>{const map=R.keys.map(k=>S.all[k]);if(kept)kept=map;else S.map=map}; // the saved choices, onto this remote's buttons
 const P=()=>S.look==='pills';
 const C2=()=>P()||N===4; // two columns
-// Five as pills lie as on the Xiaomi remote: the round one on top, then two by two. Where each arrow goes from button f
+// Five as pills lie as on the Xiaomi remote: Xiaomi TV+ on top, then two by two. Where each arrow goes from button f
 const FIVE=[{left:0,right:1,up:4,down:2},{left:0,right:1,up:4,down:3},{left:2,right:3,up:0},{left:2,right:3,up:1},{left:4,right:4,up:4,down:0}];
 const C5=()=>N===5&&P();
 const Z=()=>S.look==='zoom'&&(S.remote||S.tour>0)&&!['menu','intro','splash'].includes(S.scene); // the drawing fills the right side, and the dots lie on its app buttons
@@ -106,7 +106,7 @@ function fly(from){ // the remote's app buttons, or the big logo's dots, become 
   if(Z()&&!from)return; // they come with the remote
   const wide=P()&&!from&&R.look==='pills',W=P()?(N===4||N===5?203:208.5):Z()?135.5:N===2?180:116,H=P()?104:W;from=from||R.at.map(([x,y])=>[1624+x,150+y,R.r]);
   $('dots').classList.add('flying');clearTimeout(landing);landing=setTimeout(()=>$('dots').classList.remove('flying'),300);
-  [...$('dots').children].forEach((k,i)=>{const cx=$('dots').offsetLeft+k.offsetLeft+(C5()&&i===4?104:W),cy=$('dots').offsetTop+k.offsetTop+H;
+  [...$('dots').children].forEach((k,i)=>{const cx=$('dots').offsetLeft+k.offsetLeft+W,cy=$('dots').offsetTop+k.offsetTop+H;
     k.firstChild.animate([{transform:`translate(${from[i][0]-cx}px,${from[i][1]-cy}px) scale(${from[i][2]/(wide?H:W)},${from[i][2]/H})`,backgroundColor:HUE[i]},{}],{duration:680,delay:i*28,fill:'backwards',easing:'cubic-bezier(.16,1,.3,1)'})});
 }
 // Big names shrink until they fit; only the longest get cut with …
@@ -270,7 +270,7 @@ const LOOKS=[['zoom','Zoom'],['dots','Circles'],['pills','Pills']], looks=()=>LO
 const mini=v=>N===2?mini2(v):N===4?mini4(v):N===5?mini5(v):`<svg viewBox="0 0 256 150" aria-hidden="true">${HUE.map((c,i)=>{if(v==='dots')return`<circle cx="${40+i%3*88}" cy="${i<3?36:114}" r="32" fill="${c}"/>`;
   const x=i%2?130:26,y=(i>>1)*52+2,h=42,q=h/2,w=100;return`<path fill="${c}" d="${i%2?`M${x} ${y}h${w-q}a${q} ${q} 0 0 1 0 ${h}h${q-w}z`:`M${x+w} ${y}h${q-w}a${q} ${q} 0 0 0 0 ${h}h${w-q}z`}"/>`}).join('')}</svg>`;
 const mini4=v=>`<svg viewBox="0 0 256 150" aria-hidden="true">${HUE.slice(0,4).map((c,i)=>v==='dots'?ci(78+i%2*100,i<2?36:114,32,c):`<rect x="${i%2?134:22}" y="${i<2?26:82}" width="100" height="42" rx="21" fill="${c}"/>`).join('')}</svg>`;
-const mini5=v=>`<svg viewBox="0 0 256 150" aria-hidden="true">${HUE.slice(0,5).map((c,i)=>v==='dots'?ci(40+i%3*88,i<3?36:114,32,c):i===4?ci(43,23,21,c):`<rect x="${i%2?134:22}" y="${i<2?54:106}" width="100" height="42" rx="21" fill="${c}"/>`).join('')}</svg>`;
+const mini5=v=>`<svg viewBox="0 0 256 150" aria-hidden="true">${HUE.slice(0,5).map((c,i)=>v==='dots'?ci(40+i%3*88,i<3?36:114,32,c):`<rect x="${i===4?78:i%2?134:22}" y="${i===4?2:i<2?54:106}" width="100" height="42" rx="21" fill="${c}"/>`).join('')}</svg>`;
 const mini2=v=>{const[a,b]=HUE;return`<svg viewBox="0 0 200 150" aria-hidden="true">${v==='zoom'?`<path fill="#e3e8f3" d="M20 0h160v150H20z"/>${ci(60,8,26,'#fff')}${ci(140,8,26,'#fff')}${ci(60,82,30,a)}${ci(140,82,30,b)}<rect x="48" y="130" width="104" height="40" rx="20" fill="#a9b5cf"/>`
   :v==='dots'?ci(52,75,38,a)+ci(140,75,38,b):`<path fill="${a}" d="M97 54H33a21 21 0 0 0 0 42h64z"/><path fill="${b}" d="M103 54h64a21 21 0 0 1 0 42h-64z"/>`}</svg>`};
 function drawMenu(){
@@ -309,7 +309,7 @@ function moveRow(){
 }
 function grow(open){
   dress();
-  const i=S.f,x=N===2&&!P()?$('dots').offsetLeft+i*(Z()?448:444):N===4&&!P()?$('dots').offsetLeft+i%2*420:C5()?$('dots').offsetLeft+$('dots').children[i].offsetLeft+(i<4?99:0):P()?96+(i%2)*(N===4?434:423)+(N===4?99:104.5):96+(i%3)*304,y=N===2?$('dots').offsetTop:C5()?$('dots').offsetTop+$('dots').children[i].offsetTop:P()?$('dots').offsetTop+(i/2|0)*236:178+(i/(N===4?2:3)|0)*(232+34+(document.querySelector('.key').offsetHeight-232)),k=(P()?208:Z()?271:N===2?360:232)/1680,el=$('field');
+  const i=S.f,x=N===2&&!P()?$('dots').offsetLeft+i*(Z()?448:444):N===4&&!P()?$('dots').offsetLeft+i%2*420:C5()?$('dots').offsetLeft+$('dots').children[i].offsetLeft+99:P()?96+(i%2)*(N===4?434:423)+(N===4?99:104.5):96+(i%3)*304,y=N===2?$('dots').offsetTop:C5()?$('dots').offsetTop+$('dots').children[i].offsetTop:P()?$('dots').offsetTop+(i/2|0)*236:178+(i/(N===4?2:3)|0)*(232+34+(document.querySelector('.key').offsetHeight-232)),k=(P()?208:Z()?271:N===2?360:232)/1680,el=$('field');
   const small=`translate(${x+680}px,${y+300}px) scale(${k})`; el.style.setProperty('--c',HUE[i]);
   el.getAnimations().forEach(a=>a.cancel()); el.style.visibility=open?'visible':'hidden';
   if(still.matches)return;

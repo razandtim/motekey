@@ -177,12 +177,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .quad.pills .dots{left:96px;top:296px;grid-template-columns:406px 406px;gap:28px}
 .quad.pills .key .dot{width:406px;border-radius:104px;padding-left:42px}.quad.pills .key .dot::after{border-radius:119px}
 .quad.pills .key .name,.quad.pills .key .goes{left:182px;width:186px}
-/* Five: the round one first, then two by two */
+/* Five: the one alone first, centred, then two by two */
 .five.pills .dots{grid-template-columns:406px 406px;gap:28px}
 .five.pills .key .dot{width:406px;border-radius:104px;padding-left:42px}.five.pills .key .dot::after{border-radius:119px}
 .five.pills .key .name,.five.pills .key .goes{left:182px;width:186px}
-.five.pills .key:nth-child(5){order:-1;grid-column:1/3}.five.pills .key:nth-child(5) .dot{width:208px;padding-left:44px}.five.pills .key:nth-child(5) .dot>svg{margin:0 22px}
-.five.pills .key:nth-child(5) .name,.five.pills .key:nth-child(5) .goes{left:240px;width:560px}
-.five.pills .set:not(.asleep):nth-child(5) .name{color:#fff}.five.pills .set:not(.asleep):nth-child(5) .goes{color:var(--soft)}
+.five.pills .key:nth-child(5){order:-1;grid-column:1/3;justify-self:center}
 .say .long{font-size:42px;max-width:690px}
 @media(prefers-reduced-motion:reduce){#splash p,#splash g path,#intro *{animation:none}#mine .ask>:first-child{animation:none;opacity:.8}.ask .dot::after,.duo #mine .tag{animation:none!important}*,*::after{transition:none!important}}
