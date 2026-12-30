@@ -14,10 +14,11 @@ Filled in from [xiaomi-test.md](../xiaomi-test.md). No addresses, serial numbers
 | 3. From the home screen: Netflix | |
 | 3. From the home screen: Prime Video | |
 | 3. From the home screen: YouTube | |
-| 3. From the home screen: Apps | |
+| 3. From the home screen: Xiaomi TV+ | |
+| 3. From the home screen: Apps, and the warning | |
 | 4. Inside another app | |
-| 5. TV default | |
-| 6. Home, Back, microphone, Xiaomi TV+ | |
+| 5. Apps back to TV default | |
+| 6. Home, Back, microphone | |
 | 7. Volume held, without a press before | |
 | 7. Volume held, after a short press | |
 | 8. Circles and Pills | |

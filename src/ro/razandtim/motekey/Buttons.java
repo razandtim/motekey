@@ -13,13 +13,13 @@ import android.view.MotionEvent;
  * The RC833A's codes were captured from a TCL 50C6K. The RC833's (TCL Home, Web, 4065) come from a TCL 55C655,
  * https://github.com/Gathin23/cleanyourtv/pull/2830
  * The Chromecast's (190, 191) come from https://github.com/simbasjungles/free-my-tv/pull/485
- * The Xiaomi's (193, 194, 190, 284) come from https://github.com/Gathin23/cleanyourtv/tree/main/examples/xiaomi-mitv-afmu1
+ * The Xiaomi's (193, 194, 190, 192, 284) come from https://github.com/Gathin23/cleanyourtv/tree/main/examples/xiaomi-mitv-afmu1
  * and its neighbours, where several owners read the same ones.
  * Only the main process reads and writes the choices (see Link), so the two processes never disagree.
  */
 final class Buttons {
-    /** Netflix, Prime Video, YouTube, Media Player, TCL Channel, Disney+, TCL Home, Web, Apps. screen.js counts on this order: only add at the end. */
-    static final int[] CODES = {4062, 4099, 190, 4057, 4020, 4141, 4137, 4159, 284};
+    /** Netflix, Prime Video, YouTube, Media Player, TCL Channel, Disney+, TCL Home, Web, Xiaomi TV+, Apps. screen.js counts on this order: only add at the end. */
+    static final int[] CODES = {4062, 4099, 190, 4057, 4020, 4141, 4137, 4159, 192, 284};
     /** Some RC833 remotes send this for YouTube. It is the same button, so it shares YouTube's choice. */
     private static final int YOUTUBE_TOO = 4065;
     /** The Chromecast remote's Netflix button. The same button as a TCL remote's, so it shares its choice. */
@@ -38,7 +38,7 @@ final class Buttons {
         return -1;
     }
 
-    /** The codes 190, 191, 193 and 194 are also "button 3", "4", "6" and "7" on some game controllers. Only a controller has sticks. */
+    /** The codes 190 to 194 are also "button 3" to "button 7" on some game controllers. Only a controller has sticks. */
     static boolean fromController(KeyEvent event) {
         InputDevice d = event.getDevice();
         return d != null && d.getMotionRange(MotionEvent.AXIS_X, InputDevice.SOURCE_JOYSTICK) != null;

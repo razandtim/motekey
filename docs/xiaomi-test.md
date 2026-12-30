@@ -15,8 +15,8 @@ The remote is called `Xiaomi RC`, maker `2717`, product `32b9`. Owners of [the s
 | Netflix | 193 (BUTTON_6) | 416 or 240 |
 | Prime Video | 194 (BUTTON_7) | 207 |
 | YouTube | 190 (BUTTON_3) | 425 |
-| Apps | 284 (ALL_APPS) | 216 |
-| Xiaomi TV+ | 192 (BUTTON_5) | 150. motekey leaves this one alone for now |
+| Xiaomi TV+ | 192 (BUTTON_5) | 150 or 400 |
+| Apps | 284 (ALL_APPS) | 216. This button shows all apps, so motekey asks before you change it |
 
 ## Rules
 
@@ -40,15 +40,15 @@ If something fails, write down the `MK-` number and the message.
 
 Open motekey on the TV and note what happens:
 
-1. **The picture.** Does it show the Xiaomi remote with four pills, Netflix, Prime Video, YouTube and Apps? Is the name `Xiaomi RC` at the bottom?
-2. **The four buttons, in motekey.** Press each one. Does the right pill get selected?
-3. **The four buttons, from the home screen.** Choose a different app for each one, go Home, and press each. Does your app open? Does the old app flash up first? Does it open once, or several times?
-4. **Inside another app**, such as YouTube, press all four again.
-5. **TV default.** Set one button back to "TV default". Does it do what it did before?
-6. **Other buttons.** Home, Back, the microphone and Xiaomi TV+ must work as before.
+1. **The picture.** Does it show the Xiaomi remote with five buttons, the round Xiaomi TV+ and the four pills Netflix, Prime Video, YouTube and Apps? Is the name `Xiaomi RC` at the bottom?
+2. **The five buttons, in motekey.** Press each one. Does the right one get selected?
+3. **The five buttons, from the home screen.** Choose a different app for each one. For Apps, a warning must come first: note it, then go on. Then go Home, and press each. Does your app open? Does the old app flash up first? Does it open once, or several times?
+4. **Inside another app**, such as YouTube, press all five again.
+5. **TV default.** Set the **Apps** button back to "TV default". Does it show all your apps again?
+6. **Other buttons.** Home, Back, and the microphone must work as before.
 7. **Volume.** Hold volume up for two seconds without a short press before. Then press it once, wait a moment, and hold it. Does it climb smoothly, or stop after one step?
 8. **Menu > Button design.** Try Circles and Pills. Is anything cut off?
-9. **Restart the stick** (Settings > System > Restart). Wait a minute, and press all four again.
+9. **Restart the stick** (Settings > System > Restart). Wait a minute, and press all five again.
 
 ## 3. Only if a button does not work
 

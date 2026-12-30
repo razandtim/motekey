@@ -10,11 +10,11 @@ public class ButtonsTest {
         for (int i = 0; i < 6; i++) check(rc833a[i], i);
         for (int i = 0; i < 6; i++) check(rc833[i], at[i]);
         check(191, 0); // Netflix on the Chromecast remote
-        check(193, 0); // the Xiaomi remote: Netflix, Prime Video, YouTube, Apps
+        check(193, 0); // the Xiaomi remote: Netflix, Prime Video, YouTube, Xiaomi TV+, Apps
         check(194, 1);
         check(190, 2);
-        check(284, 8);
-        check(192, -1); // its Xiaomi TV+ button stays with the TV
+        check(192, 8);
+        check(284, 9);
         check(24, -1); // volume up
         check(3, -1);  // home
         System.out.println("button tests OK");
