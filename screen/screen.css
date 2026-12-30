@@ -137,16 +137,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .looks.three{gap:22px}.three .look{width:229px}.three .look svg{width:180px;height:135px}.three .look span svg{width:34px;height:34px}
 /* Zoomed in: the drawing of the remote fills the right side, 4.4 times its size, and the dots lie exactly on its two app buttons */
 #mine{transform-origin:0 0}#mine .rest{transition:opacity .4s}
-.zoom #mine:not(.away){transform:translate(-664px,-1672.4px) scale(4.4);transition:transform .7s var(--out)}
-.zoom #mine .rest{opacity:.5}.zoom #mine .a,.zoom #mine .hit:is([data-hit="1"],[data-hit="2"]){visibility:hidden}
-.zoom .dots{transition:transform .7s var(--out)}.zoom.peek .dots{transform:translateY(862px)}.zoom.peek #mine:not(.away){transform:translate(-664px,-810.4px) scale(4.4)}
-.zoom #mine .tag{right:auto;left:100px;top:570.5px;transform:translateX(-50%) scale(.22727);transform-origin:50% 0;color:var(--navy)}
+.zoom #mine:not(.away){transform:translate(-684px,-1781.4px) scale(4.6);transition:transform .7s var(--out)}
+.zoom #mine .rest{opacity:.55}.zoom #mine .printed{visibility:hidden}.zoom #mine .a,.zoom #mine .hit:is([data-hit="1"],[data-hit="2"]){visibility:hidden}
+.zoom .dots{transition:transform .7s var(--out)}.zoom.peek .dots{transform:translateY(920px)}.zoom.peek #mine:not(.away){transform:translate(-684px,-861.4px) scale(4.6)}
+.zoom #mine .tag{right:auto;left:100px;top:570.5px;transform:translateX(-50%) scale(.21739);transform-origin:50% 0;color:var(--navy)}
 .duo:not(.zoom) #mine .tag{animation:named .3s .5s backwards}@keyframes named{0%{opacity:0}} /* once the remote is back to its size */
-.duo.zoom .dots{left:1039px;top:299px;grid-template-columns:282px 282px;gap:0 158px}
-.zoom .dot{width:282px;height:282px;background:#eef1f8}.zoom .set .dot{background:var(--c)}
+.duo.zoom .dots{left:1040.5px;top:304.5px;grid-template-columns:271px 271px;gap:0 177px}
+.zoom .dot{width:271px;height:271px;background:#fff;box-shadow:inset 0 0 0 9px #bcc6dc}.zoom .set .dot{background:var(--c);box-shadow:none}
 .zoom .dot svg{width:92px;height:92px;color:var(--navy)}.zoom .dot .app{--s:166px}
-.zoom .dot::after{border-color:var(--navy);inset:-16px}
-.zoom .key .name{color:var(--navy);margin-top:24px;font-size:40px;line-height:1.1}.zoom .key .goes{color:#3c4a70;line-height:1.1;margin-top:2px}.zoom .key .goes.warn{color:#8a2b12}
+.zoom .dot::after{border-color:var(--navy);inset:-11px}
+.zoom .key .name{color:var(--navy);margin-top:26px;font-size:36px;line-height:1.1}.zoom .key .goes{color:#3c4a70;font-size:29px;line-height:1.1;margin-top:2px}.zoom .key .goes.warn{color:#8a2b12}
 .zoom .asleep .dot{background:#dbe1ee;box-shadow:inset 0 0 0 7px var(--p55)}.zoom .asleep.set .dot{background:var(--p45);box-shadow:none}
 .zoom .panel{left:96px;width:760px}.zoom .panel h2{font-size:112px}#menu .panel{left:1092px}
 .ask .dot::after{animation:press 1.3s ease-in-out infinite}@keyframes press{50%{opacity:.25;transform:scale(.94)}}
