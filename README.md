@@ -60,27 +60,9 @@ Tested on **TCL 50C6K, 55C6K and 65C6K** with the **RC833A** Bluetooth remote. O
 
 ### Samsung TVs
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://github.com/darianski143/motekey-tizen">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/motekey-tizen-logo-dark.svg">
-          <img src="assets/motekey-tizen-logo.svg" alt="motekey for Tizen" width="320">
-        </picture>
-      </a>
-      <br><br>
-      <b>Have a Samsung TV? There is a motekey for it too.</b>
-      <br>
-      Made and maintained by <a href="https://github.com/darianski143">Darian</a>. Experimental, and tested on one TV so far.
-      <br><br>
-      <a href="https://github.com/darianski143/motekey-tizen"><b>Get motekey for Tizen</b></a>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://github.com/darianski143/motekey-tizen"><img src="assets/screens/tizen-home.png" alt="motekey on a Samsung TV, with the four app buttons next to a drawing of the Samsung remote"></a>
-    </td>
-  </tr>
-</table>
+<p align="center"><a href="https://github.com/darianski143/motekey-tizen"><img src="assets/screens/samsung.png" alt="Have a Samsung TV? There is a motekey for it too. Get motekey for Tizen." width="880"></a></p>
+
+<p align="center">Made and maintained by <a href="https://github.com/darianski143">Darian</a>. Experimental, and tested on one TV so far.</p>
 
 ## Install
 
