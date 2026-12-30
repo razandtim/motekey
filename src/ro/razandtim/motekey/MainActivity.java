@@ -131,6 +131,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         front = false;
         toLink(Message.obtain(null, Link.FRONT, 0, 0));
+        if (pageReady) tell("release"); // the button comes up somewhere else
         if (web != null) web.onPause();
         if (listening) unregisterReceiver(volumeMoved);
         listening = false;
@@ -164,6 +165,7 @@ public class MainActivity extends Activity {
             else if (key.equals("back")) finish();
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN && key.equals("ok") && event.getRepeatCount() == 3 && pageReady) tell("hold"); // about half a second
+        if (event.getAction() == KeyEvent.ACTION_UP && key.equals("ok") && pageReady) tell("release");
         return true;
     }
 

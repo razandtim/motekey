@@ -334,22 +334,22 @@ function moves(f,app){ // everything that changes when button f gets this app
 }
 const risky=()=>{const f=S.f,a=opts()[S.row].app;return has(f)&&!(f===R.warn&&!a)&&(S.hub?moves(f,a).length>1:f===R.warn)};
 /* "Careful!": the whole screen turns into a warning, and All apps is carried to its new button on the drawn remote.
-   b: 0 change, 1 leave it, which is where it starts, so that a hasty OK changes nothing. go: what would change. */
-const care={on:false,b:1,go:[],next:0};
+   OK has to be held for a second, so that a hasty press changes nothing. go: what would change. */
+const care={on:false,go:[],next:0,held:0};
 function warn(){
   const a=opts()[S.row].app,go=moves(S.f,a),[to]=go[1]||[],moved=to!=null,lost=moved&&S.map[to],k=3.1,X=1080,Y=-690,at=i=>[X+R.at[i][0]*k,Y+R.at[i][1]*k];
-  Object.assign(care,{on:true,b:1,go});$('care').getAnimations().forEach(x=>x.cancel());$('care').className='';
-  const chip=(i,b,c)=>`<span class="chip ${c}" style="left:${at(i)[0]-46}px;top:${at(i)[1]-46}px">${badge(b)}</span>`;
-  const tag=i=>`<span class="tag" style="${R.at[i][0]<100?`right:${1910-X}px`:`left:${X+190*k+21}px`};top:${at(i)[1]-44}px">${KEYS[i]}</span>`;
-  $('care').innerHTML=`<div class="burst"></div><div class="words"><div class="alarm">${I.alert}</div><h2>Careful!</h2><p>${moved?`You need <b>${KEYS[S.f]}</b> to see all your apps. So motekey moves that to <b>${KEYS[to]}</b>${lost?`, instead of ${nm(lost)}`:''}.`:`<b>${KEYS[S.f]}</b> is the button that shows all your apps. To get it back, choose TV default.`}</p><div id="opts"></div></div>
-    <svg class="big" viewBox="0 0 200 1000" style="left:${X}px;top:${Y}px;width:${200*k}px;height:${1000*k}px" aria-hidden="true">${R.art}${R.at.map((p,i)=>`<path d="${R.shape(p,i)}" fill="${i===S.f||i===to?HUE[i]:'#8391b8'}"/>`).join('')}${moved?`<path class="ring" d="${R.shape(R.at[to],to,4)}" fill="none" stroke="#fff" stroke-width="3"/>`:''}</svg>
+  Object.assign(care,{on:true,go});$('care').getAnimations().forEach(x=>x.cancel());$('care').className='';
+  const chip=(i,b,c)=>`<span class="care-chip ${c}" style="left:${at(i)[0]-46}px;top:${at(i)[1]-46}px">${badge(b)}</span>`;
+  const tag=i=>`<span class="care-tag" style="${R.at[i][0]<100?`right:${1910-X}px`:`left:${X+190*k+21}px`};top:${at(i)[1]-44}px">${KEYS[i]}</span>`;
+  $('care').innerHTML=`<div class="care-burst"></div><div class="care-words"><div class="care-alarm">${I.alert}</div><h2>Careful!</h2><p>${moved?`You need <b>${KEYS[S.f]}</b> to see all your apps. So motekey moves that to <b>${KEYS[to]}</b>${lost?`, instead of ${nm(lost)}`:''}.`:`<b>${KEYS[S.f]}</b> is the button that shows all your apps. To get it back, choose TV default.`}</p><div id="opts"></div></div>
+    <svg class="care-big" viewBox="0 0 200 1000" style="left:${X}px;top:${Y}px;width:${200*k}px;height:${1000*k}px" aria-hidden="true">${R.art}${R.at.map((p,i)=>`<path d="${R.shape(p,i)}" fill="${i===S.f||i===to?HUE[i]:'#8391b8'}"/>`).join('')}${moved?`<path class="ring" d="${R.shape(R.at[to],to,4)}" fill="none" stroke="#fff" stroke-width="3"/>`:''}</svg>
     ${tag(S.f)}${moved?tag(to)+chip(to,ALL,'all'):''}${chip(S.f,a,'new')}`;
   drawCare();
-  move('.burst',[{transform:'scale(0)'},{transform:'none'}],{duration:560,easing:'cubic-bezier(.3,0,.1,1)'});
-  move('.words',[{opacity:0,transform:'translateY(50px)'},{opacity:1,transform:'none'}],{duration:520,delay:240});
-  move('.alarm',[0,-16,14,-10,7,-4,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:760,delay:540,easing:'ease-out'});
-  move('.big',[{transform:'translateY(600px)'},{transform:'none'}],{duration:760,delay:200});
-  move('.tag',[{opacity:0},{opacity:1}],{duration:420,delay:800});
+  move('.care-burst',[{transform:'scale(0)'},{transform:'none'}],{duration:560,easing:'cubic-bezier(.3,0,.1,1)'});
+  move('.care-words',[{opacity:0,transform:'translateY(50px)'},{opacity:1,transform:'none'}],{duration:520,delay:240});
+  move('.care-alarm',[0,-16,14,-10,7,-4,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:760,delay:540,easing:'ease-out'});
+  move('.care-big',[{transform:'translateY(600px)'},{transform:'none'}],{duration:760,delay:200});
+  move('.care-tag',[{opacity:0},{opacity:1}],{duration:420,delay:800});
   carry(moved?at(S.f).map((v,n)=>v-at(to)[n]):null,1100);
 }
 const move=(q,frames,t)=>{if(!still.matches)$('care').querySelectorAll(q).forEach(e=>e.animate(frames,{fill:'backwards',easing:'cubic-bezier(.16,1,.3,1)',...t}))};
@@ -361,19 +361,21 @@ function carry(by,delay){ // All apps lifts off its old button and lands on the 
   care.next=setTimeout(()=>carry(by,0),delay+4600);
 }
 function drawCare(){
-  const[[f,a]]=care.go,both=care.go.length>1;
-  $('opts').innerHTML=[[both?'Change both':'Change it',a?`${KEYS[f]} opens ${nm(a)}`:`${KEYS[f]} goes back to TV default`],['Leave it as it is',`${KEYS[f]} still shows all your apps`]].map(([t,sub],i)=>`<button class="opt${care.b===i?' on':''}" data-care="${i}" tabindex="-1"><b>${t}</b><span>${sub}</span></button>`).join('');
-  $('live').textContent=(care.said===care.go?'':$('care').querySelector('.words').textContent+' ')+$('opts').children[care.b].textContent;care.said=care.go;
+  const[[f,a]]=care.go;
+  $('opts').innerHTML=`<button class="care-hold" tabindex="-1"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="care-fill" cx="60" cy="60" r="50" pathLength="100" transform="rotate(-90 60 60)"/><text x="60" y="73" text-anchor="middle">OK</text></svg><span><b>Hold OK to change ${care.go.length>1?'both':'it'}</b><span>${a?`${KEYS[f]} opens ${nm(a)}`:`${KEYS[f]} goes back to TV default`}</span></span></button>
+    <button class="care-back" tabindex="-1"><span class="cap">Back</span>Leave it as it is</button>`;
+  $('live').textContent=$('care').querySelector('.care-words').textContent;
 }
+function letGo(){clearTimeout(care.held);$('care').classList.remove('holding')} // OK came up too early, so nothing changes
 function calm(){ // the warning goes away
-  if(!care.on)return;care.on=false;clearTimeout(care.next);$('care').className='off';
+  if(!care.on)return;care.on=false;letGo();clearTimeout(care.next);$('care').className='off';
 }
 function carePress(k){
-  if(k==='up'||k==='down'){care.b=k==='up'?0:1;return drawCare()}
-  if(k!=='ok'&&k!=='back')return;
-  const go=k==='ok'&&!care.b&&care.go;calm();
-  if(!go)return draw();
-  closePick(true,go);
+  if(k==='back'){calm();return draw()}
+  if(k==='ok'){letGo();$('care').classList.add('holding');care.held=setTimeout(agree,1000)}
+}
+function agree(){
+  const go=care.go;calm();closePick(true,go);
   if(go[1]&&!still.matches)$('dots').children[go[1][0]].firstChild.animate([{transform:'scale(.8)'},{transform:'scale(1.12)',offset:.45},{transform:'none'}],{duration:700,delay:260,easing:'ease-out'}); // here it is now
 }
 function openPick(){S.row=Math.max(0,opts().findIndex(o=>o.app===S.map[S.f]));drawRows();grow(true);show('pick')}
@@ -417,15 +419,16 @@ function press(k,glow=true){
   const f=S.f,to=(Z()?{left:[7,0][f]??6,right:[1,1][f]??(f===6?7:0),up:f<N?f:0,down:f<N?7:f}:N===2?{left:f<N?0:6,right:f<N?1:7,up:f<N?f:f-6,down:f<N?f+6:f}:C5()&&f<N?{down:f+4,...FIVE[f]}:C2()?{left:f<N?(f%2?f-1:f):6,right:f<N?(f%2?f:f+1):7,up:f<2?f:f<N?f-2:f-8+(N&~1),down:f<N-2?f+2:f<N?f+8-N:f}:{left:f<6?(f%3?f-1:f):6,right:f<N?(f%3<2&&f+1<N?f+1:f):7,up:f<3?f:f<6?f-3:f-3,down:f<3?Math.min(f+3,N-1):f<6?(f===3?6:7):f})[k];
   if(to!==undefined&&to!==f){S.f=to;draw()}
 }
-$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.care){care.b=+b.dataset.care;return carePress('ok')}
+$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(care.on)return b.className==='care-back'&&carePress('back');
   if(b.dataset.b){S.b=+b.dataset.b;press('ok')}else if(b.dataset.row){S.row=+b.dataset.row;press('ok')}else if(b.dataset.f&&S.tour){if(+b.dataset.f===GOAL&&S.tour<3)press(S.tour===1?String(GOAL+1):'ok')}else if(b.dataset.f){S.f=+b.dataset.f;draw();press('ok')}else if(b.dataset.m){const m=+b.dataset.m;S.b=0;S.notes=false;if(m!==S.m){S.upd=rest();S.m=m;draw()}press('ok')}});
+$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('.care-hold'))carePress('ok')});for(const t of['pointerup','pointercancel'])addEventListener(t,letGo);
 $('stage').addEventListener('wheel',e=>{if(S.scene!=='pick')return;e.preventDefault();if(Math.abs(e.deltaY)<4||e.timeStamp-spun<70)return;spun=e.timeStamp;press(e.deltaY>0?'down':'up')},{passive:false});
 /* Called by MainActivity */
 const news={ // what the updater says
   found:u=>{S.known=true;S.next=u.version;S.news=u.notes;return 'found'}, latest:()=>{S.known=false;return 'latest'},
   loading:u=>{S.prog=u.step;return 'loading'}, cancelled:()=>'found'};
 window.motekey={
-  press,mine,light,
+  press,mine,light,release:letGo,
   app(k){const i=R.keys.indexOf(k);if(i>=0)press(String(i+1))}, // an app button, as its position in NAMES
   hold(){if(onUpdates())Native.notes()},
   apps(list){ // [{pkg, label, stamp}] of everything that can be opened
