@@ -301,7 +301,6 @@ function drawRows(){
   moveRow();
 }
 function moveRow(){
-  S.sure=false;
   const o=opts(),h=o.length*104,y=Math.max(Math.min(90,540-52-S.row*104),Math.min(90,990-h));
   [...$('rows').children].forEach((r,i)=>{r.classList.toggle('on',i===S.row);roll(r.querySelector('.t'),o[i].label,i===S.row)});
   $('rows').style.transform=`translateY(${y}px)`;
@@ -321,7 +320,7 @@ function grow(open){
   dot.animate([{opacity:0},{opacity:0}],open?200:325);
   if(!open&&dot.firstElementChild)dot.firstElementChild.animate([{opacity:0},{opacity:0,offset:.68},{opacity:1}],480);
 }
-function show(s){S.scene=s;for(const n of['home','menu','pick','done','splash','intro'])$(n).classList.toggle('off',n!==s);draw()}
+function show(s){if(s!=='pick')calm();S.scene=s;for(const n of['home','menu','pick','done','splash','intro'])$(n).classList.toggle('off',n!==s);draw()}
 /* The Apps button is the way to all apps, so one button always keeps it. Give the button that has it something else,
    and All apps moves on by itself: to TV+, or else to another button nobody has changed yet. */
 const has=i=>i===R.warn?!S.map[i]||S.map[i]===ALL:S.map[i]===ALL;
@@ -333,17 +332,52 @@ function moves(f,app){ // everything that changes when button f gets this app
   const spare=[4,2,1,0].filter(i=>i!==f&&i!==R.warn),to=f===R.warn?spare.find(i=>!S.map[i])??4:R.warn;
   go.push([to,to===R.warn?null:ALL]);return go;
 }
-const risky=()=>{const f=S.f,a=opts()[S.row].app;return !S.sure&&has(f)&&!(f===R.warn&&!a)&&(S.hub?moves(f,a).length>1:f===R.warn)};
+const risky=()=>{const f=S.f,a=opts()[S.row].app;return has(f)&&!(f===R.warn&&!a)&&(S.hub?moves(f,a).length>1:f===R.warn)};
+/* "Careful!": the whole screen turns into a warning, and All apps is carried to its new button on the drawn remote.
+   b: 0 change, 1 leave it, which is where it starts, so that a hasty OK changes nothing. go: what would change. */
+const care={on:false,b:1,go:[],next:0};
 function warn(){
-  const a=opts()[S.row].app,go=moves(S.f,a),lost=go[1]&&S.map[go[1][0]];S.sure=true;
-  const row=([i,b],n)=>`<div class="move"><span class="from" style="--c:${HUE[i]}">${KEYS[i]}</span>${I.to}${badge(n?ALL:b)}<span class="t">${n?'All apps':b?nm(b):'TV default'}</span></div>`;
-  $('say').innerHTML=`<div class="alarm">${I.alert}</div><h2>Careful!</h2><p class="long">${go[1]?`<b>${KEYS[S.f]}</b> shows all your apps. You need that, so motekey moves it to <b>${KEYS[go[1][0]]}</b>${lost?`, instead of ${nm(lost)}`:''}.`:`<b>${KEYS[S.f]}</b> is the button that shows all your apps. To get it back, choose TV default.`}</p><div class="moves">${go.map(row).join('')}</div><div class="hint"><span class="cap">OK</span><span class="t">${go[1]?'Change both':`Use ${nm(a)} anyway`}</span></div><div class="hint"><span class="cap">Back</span><span class="t">Leave it as it is</span></div>`;
-  $('live').textContent=$('say').textContent;
-  if(!still.matches){$('say').firstChild.animate([0,-14,12,-8,5,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:520,easing:'ease-out'});
-    [...$('say').querySelectorAll('.move')].forEach((m,i)=>m.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],{duration:340,delay:160+i*180,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}))}
+  const a=opts()[S.row].app,go=moves(S.f,a),[to]=go[1]||[],moved=to!=null,lost=moved&&S.map[to],k=3.1,X=1080,Y=-690,at=i=>[X+R.at[i][0]*k,Y+R.at[i][1]*k];
+  Object.assign(care,{on:true,b:1,go});$('care').getAnimations().forEach(x=>x.cancel());$('care').className='';
+  const chip=(i,b,c)=>`<span class="chip ${c}" style="left:${at(i)[0]-46}px;top:${at(i)[1]-46}px">${badge(b)}</span>`;
+  const tag=i=>`<span class="tag" style="${R.at[i][0]<100?`right:${1910-X}px`:`left:${X+190*k+21}px`};top:${at(i)[1]-44}px">${KEYS[i]}</span>`;
+  $('care').innerHTML=`<div class="burst"></div><div class="words"><div class="alarm">${I.alert}</div><h2>Careful!</h2><p>${moved?`You need <b>${KEYS[S.f]}</b> to see all your apps. So motekey moves that to <b>${KEYS[to]}</b>${lost?`, instead of ${nm(lost)}`:''}.`:`<b>${KEYS[S.f]}</b> is the button that shows all your apps. To get it back, choose TV default.`}</p><div id="opts"></div></div>
+    <svg class="big" viewBox="0 0 200 1000" style="left:${X}px;top:${Y}px;width:${200*k}px;height:${1000*k}px" aria-hidden="true">${R.art}${R.at.map((p,i)=>`<path d="${R.shape(p,i)}" fill="${i===S.f||i===to?HUE[i]:'#8391b8'}"/>`).join('')}${moved?`<path class="ring" d="${R.shape(R.at[to],to,4)}" fill="none" stroke="#fff" stroke-width="3"/>`:''}</svg>
+    ${tag(S.f)}${moved?tag(to)+chip(to,ALL,'all'):''}${chip(S.f,a,'new')}`;
+  drawCare();
+  move('.burst',[{transform:'scale(0)'},{transform:'none'}],{duration:560,easing:'cubic-bezier(.3,0,.1,1)'});
+  move('.words',[{opacity:0,transform:'translateY(50px)'},{opacity:1,transform:'none'}],{duration:520,delay:240});
+  move('.alarm',[0,-16,14,-10,7,-4,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:760,delay:540,easing:'ease-out'});
+  move('.big',[{transform:'translateY(600px)'},{transform:'none'}],{duration:760,delay:200});
+  move('.tag',[{opacity:0},{opacity:1}],{duration:420,delay:800});
+  carry(moved?at(S.f).map((v,n)=>v-at(to)[n]):null,1100);
+}
+const move=(q,frames,t)=>{if(!still.matches)$('care').querySelectorAll(q).forEach(e=>e.animate(frames,{fill:'backwards',easing:'cubic-bezier(.16,1,.3,1)',...t}))};
+function carry(by,delay){ // All apps lifts off its old button and lands on the new one, while the new app drops in. Shown again every few seconds
+  if(!care.on||still.matches)return;
+  if(by)move('.all',Array.from({length:21},(_,n)=>{const u=n/20,up=Math.sin(Math.PI*u);return{transform:`translate(${by[0]*(1-u)}px,${by[1]*(1-u)-up*150}px) scale(${1+up*.75}) rotate(${-up*14}deg)`}}),{duration:900,delay,easing:'cubic-bezier(.45,0,.2,1)'});
+  move('.new',[{opacity:0,transform:'translateX(420px) scale(1.5)'},{opacity:1,offset:.3},{opacity:1,transform:'none'}],{duration:620,delay:delay+430});
+  move('.ring',[{opacity:0,strokeWidth:1},{opacity:1,strokeWidth:6,offset:.3},{opacity:1,strokeWidth:3}],{duration:700,delay:delay+800});
+  care.next=setTimeout(()=>carry(by,0),delay+4600);
+}
+function drawCare(){
+  const[[f,a]]=care.go,both=care.go.length>1;
+  $('opts').innerHTML=[[both?'Change both':'Change it',a?`${KEYS[f]} opens ${nm(a)}`:`${KEYS[f]} goes back to TV default`],['Leave it as it is',`${KEYS[f]} still shows all your apps`]].map(([t,sub],i)=>`<button class="opt${care.b===i?' on':''}" data-care="${i}" tabindex="-1"><b>${t}</b><span>${sub}</span></button>`).join('');
+  $('live').textContent=(care.said===care.go?'':$('care').querySelector('.words').textContent+' ')+$('opts').children[care.b].textContent;care.said=care.go;
+}
+function calm(){ // the warning goes away
+  if(!care.on)return;care.on=false;clearTimeout(care.next);$('care').className='off';
+}
+function carePress(k){
+  if(k==='up'||k==='down'){care.b=k==='up'?0:1;return drawCare()}
+  if(k!=='ok'&&k!=='back')return;
+  const go=k==='ok'&&!care.b&&care.go;calm();
+  if(!go)return draw();
+  closePick(true,go);
+  if(go[1]&&!still.matches)$('dots').children[go[1][0]].firstChild.animate([{transform:'scale(.8)'},{transform:'scale(1.12)',offset:.45},{transform:'none'}],{duration:700,delay:260,easing:'ease-out'}); // here it is now
 }
 function openPick(){S.row=Math.max(0,opts().findIndex(o=>o.app===S.map[S.f]));drawRows();grow(true);show('pick')}
-function closePick(save){if(save)for(const[i,a]of moves(S.f,opts()[S.row].app)){S.map[i]=a;if(!S.tour){const k=R.keys[i];S.all[k]=a;Native.set(k,a,S.label[a]||null)}}grow(false);show('home')}
+function closePick(save,go=save?moves(S.f,opts()[S.row].app):[]){for(const[i,a]of go){S.map[i]=a;if(!S.tour){const k=R.keys[i];S.all[k]=a;Native.set(k,a,S.label[a]||null)}}grow(false);show('home')}
 /* Hold OK on Updates: what is new in the version you have, with a little dance of the logo */
 const onUpdates=()=>S.scene==='menu'&&!S.m&&!S.tour&&S.upd!=='mine'&&S.upd!=='confirm'&&S.job!=='loading';
 function mine(u){
@@ -354,7 +388,7 @@ function mine(u){
   [...$('menu').querySelector('.logo g').children].forEach((d,i)=>{const[k,duration,delay]=f(i);d.animate(k,{duration,delay,easing:'ease-in-out'})});
 }
 function press(k,glow=true){
-  if(!S.scene)return;peek(false);if(glow)tap(k);
+  if(!S.scene)return;if(care.on)return carePress(k);peek(false);if(glow)tap(k);
   if(S.scene==='intro')return k==='back'?goodbye():S.beat?(k==='ok'&&startTour()):intro(1);
   if(S.scene==='splash'){return land()}
   if(S.tour)return tourPress(k);
@@ -383,7 +417,7 @@ function press(k,glow=true){
   const f=S.f,to=(Z()?{left:[7,0][f]??6,right:[1,1][f]??(f===6?7:0),up:f<N?f:0,down:f<N?7:f}:N===2?{left:f<N?0:6,right:f<N?1:7,up:f<N?f:f-6,down:f<N?f+6:f}:C5()&&f<N?{down:f+4,...FIVE[f]}:C2()?{left:f<N?(f%2?f-1:f):6,right:f<N?(f%2?f:f+1):7,up:f<2?f:f<N?f-2:f-8+(N&~1),down:f<N-2?f+2:f<N?f+8-N:f}:{left:f<6?(f%3?f-1:f):6,right:f<N?(f%3<2&&f+1<N?f+1:f):7,up:f<3?f:f<6?f-3:f-3,down:f<3?Math.min(f+3,N-1):f<6?(f===3?6:7):f})[k];
   if(to!==undefined&&to!==f){S.f=to;draw()}
 }
-$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.care){care.b=+b.dataset.care;return carePress('ok')}
   if(b.dataset.b){S.b=+b.dataset.b;press('ok')}else if(b.dataset.row){S.row=+b.dataset.row;press('ok')}else if(b.dataset.f&&S.tour){if(+b.dataset.f===GOAL&&S.tour<3)press(S.tour===1?String(GOAL+1):'ok')}else if(b.dataset.f){S.f=+b.dataset.f;draw();press('ok')}else if(b.dataset.m){const m=+b.dataset.m;S.b=0;S.notes=false;if(m!==S.m){S.upd=rest();S.m=m;draw()}press('ok')}});
 $('stage').addEventListener('wheel',e=>{if(S.scene!=='pick')return;e.preventDefault();if(Math.abs(e.deltaY)<4||e.timeStamp-spun<70)return;spun=e.timeStamp;press(e.deltaY>0?'down':'up')},{passive:false});
 /* Called by MainActivity */
