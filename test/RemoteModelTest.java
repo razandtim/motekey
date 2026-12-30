@@ -20,6 +20,10 @@ public class RemoteModelTest {
         if (!"Chromecast".equals(RemoteModel.of("Any name", 0x18d1, 0x9450))) throw new AssertionError("Chromecast by number");
         if (RemoteModel.of("Any name", 0x18d1, 1) != null) throw new AssertionError("another Google device");
         if (!"RC833".equals(RemoteModel.of("BT_RC833_U1", 1, 2))) throw new AssertionError("TCL by name");
+        check("Xiaomi RC", "Xiaomi");
+        check("Xiaomi Buds 3", null);
+        if (!"Xiaomi".equals(RemoteModel.of("Any name", 0x2717, 0x32b9))) throw new AssertionError("Xiaomi by number");
+        if (RemoteModel.of("Any name", 0x2717, 1) != null) throw new AssertionError("another Xiaomi device");
         check("Living room", null);
         check("SRC1234", null);
         check("WH-1000XM4", null);

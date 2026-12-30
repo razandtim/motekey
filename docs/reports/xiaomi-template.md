@@ -1,0 +1,28 @@
+# Xiaomi remote: test report
+
+Filled in from [xiaomi-test.md](../xiaomi-test.md). No addresses, serial numbers, codes or account names here.
+
+- **Date:**
+- **Device and Android version:**
+- **motekey version:**
+- **Installing** (any `MK-` number or message):
+
+| | What happened |
+|---|---|
+| 1. The picture and the name | |
+| 2. The buttons in motekey | |
+| 3. From the home screen: Netflix | |
+| 3. From the home screen: Prime Video | |
+| 3. From the home screen: YouTube | |
+| 3. From the home screen: Apps | |
+| 4. Inside another app | |
+| 5. TV default | |
+| 6. Home, Back, microphone, Xiaomi TV+ | |
+| 7. Volume held, without a press before | |
+| 7. Volume held, after a short press | |
+| 8. Circles and Pills | |
+| 9. After a restart | |
+
+**Scan codes of buttons that did not work** (step 3):
+
+## Anything else you noticed
