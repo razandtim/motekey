@@ -73,7 +73,10 @@ public class KeyService extends AccessibilityService {
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
         int code = event.getKeyCode(), button = Buttons.indexOf(code);
-        if (button < 0) return false;
+        if (button < 0) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && !Buttons.fromController(event)) Link.light(code);
+            return false; // the TV still gets it
+        }
 
         Long press = ((long) event.getDeviceId() << 32) | code;
         if (event.getAction() == KeyEvent.ACTION_UP) return held.remove(press);

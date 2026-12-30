@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
+import android.media.AudioManager;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
@@ -54,6 +57,7 @@ public class MainActivity extends Activity {
     private Messenger link;
     private Bundle state; // the last STATE from Link
     private boolean pageReady, front;
+    private boolean listening; // to the volume
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -114,6 +118,8 @@ public class MainActivity extends Activity {
         super.onResume();
         front = true;
         toLink(Message.obtain(null, Link.FRONT, 1, 0));
+        if (!listening) registerReceiver(volumeMoved, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
+        listening = true;
         if (web != null) web.onResume();
         if (pageReady) {
             refresh();
@@ -126,6 +132,8 @@ public class MainActivity extends Activity {
         front = false;
         toLink(Message.obtain(null, Link.FRONT, 0, 0));
         if (web != null) web.onPause();
+        if (listening) unregisterReceiver(volumeMoved);
+        listening = false;
         super.onPause();
     }
 
@@ -178,6 +186,29 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** A button that does nothing in motekey, but is drawn on some remotes. */
+    private static String lit(int code) {
+        switch (code) {
+            case KeyEvent.KEYCODE_HOME: return "home";
+            case KeyEvent.KEYCODE_VOLUME_MUTE: return "mute";
+            case KeyEvent.KEYCODE_ASSIST:
+            case KeyEvent.KEYCODE_SEARCH:
+            case 231: return "assist"; // KEYCODE_VOICE_ASSIST
+            case KeyEvent.KEYCODE_POWER: return "power";
+            case KeyEvent.KEYCODE_TV_INPUT: return "input";
+            default: return null;
+        }
+    }
+
+    /** Android TV shows the volume buttons to no app, so this goes by the volume itself. */
+    private final BroadcastReceiver volumeMoved = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (!pageReady || i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
+            int by = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", 0) - i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", 0);
+            if (by != 0) tell("light", by > 0 ? "louder" : "quieter");
+        }
+    };
+
     private void press(String key, boolean light) { tell("press", key, light); }
 
     // ---- KeyService, in the main process
@@ -190,6 +221,8 @@ public class MainActivity extends Activity {
                 sendPower();
             } else if (m.what == Link.KEY && pageReady) {
                 tell("app", m.arg1);
+            } else if (m.what == Link.LIGHT && pageReady && lit(m.arg1) != null) {
+                tell("light", lit(m.arg1));
             }
         }
     });

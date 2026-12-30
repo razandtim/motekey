@@ -24,7 +24,9 @@ const REMOTES={
     dots:[[40,42,21],[100,42,3],[160,42,21],...[93,138,183,228].flatMap(y=>[[40,y,18],[100,y,18],[160,y,18]]),...[37,79,121,163].map(x=>[x,271,15]),[42,464,21],[158,464,21],[100,490,24],[42,517,21],[158,517,21],[100,570,21],[100,622,21],[100,368,76]],
     at:[[40,680],[100,680],[160,680],[40,740],[100,740],[160,740]],shape:round},
   Chromecast:{keys:[2,0],look:'zoom',looks:['zoom','dots','pills'],title:'Chromecast Voice Remote',goal:1,pad:151,ring:84,back:[50,280,32],home:[50,363,32],r:32,ink:'#14213d',key:'#eef1f8',at:[[50,446],[150,446]],shape:disc,
-    art:`<rect x="190" y="176" width="16" height="96" rx="7" fill="#8f9cbc"/><rect y="60" width="200" height="640" rx="100" fill="#bcc6dc"/><g class="rest">${[[100,151,88],[50,280,32],[50,363,32],[150,363,32]].map(d=>ci(...d,'#eef1f8')).join('')}${ci(100,151,33,'#cfd7e8')}${ci(150,280,32,'#18223d')}${ci(143,274,7,'#fff')}${ci(157,279,4,'#fff')}${ci(156,289,5,'#fff')}<rect x="38" y="503" width="124" height="48" rx="24" fill="#a9b5cf"/>${ci(62,527,18,'#eef1f8')}${ci(138,527,18,'#eef1f8')}<rect x="94" y="525" width="12" height="4" rx="2" fill="#18223d"/><g fill="none" stroke="#5b6a90" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M60 280H41m7-7-7 7 7 7"/><path d="m41 363 9-8 9 8v9H41z"/><path d="M138 359h6l7-6v20l-7-6h-6zM158 359l7 8m0-8-7 8"/><path d="M62 519v8M56 522a8 8 0 1 0 12 0"/><path d="M131 523v-3h14v14h-14v-3M129 527h10m-4-4 4 4-4 4"/></g></g>`}};
+    // the buttons that motekey does not use, only to light up. Volume sits on the side, as two buttons
+    more:{assist:[150,280,32],mute:[150,363,32],power:[62,527,18],input:[138,527,18],...Object.fromEntries([['louder',176],['quieter',228]].map(([k,y])=>[k,[204,y+24,18,`<rect x="200" y="${y}" width="10" height="48" rx="4"/>`,'#fff']]))},
+    art:`<g class="side" fill="#8f9cbc"><rect data-side="louder" x="186" y="176" width="24" height="48" rx="6"/><rect data-side="quieter" x="186" y="228" width="24" height="48" rx="6"/></g><rect y="60" width="200" height="640" rx="100" fill="#bcc6dc"/><g class="rest">${[[100,151,88],[50,280,32],[50,363,32],[150,363,32]].map(d=>ci(...d,'#eef1f8')).join('')}${ci(100,151,33,'#cfd7e8')}${ci(150,280,32,'#18223d')}${ci(143,274,7,'#fff')}${ci(157,279,4,'#fff')}${ci(156,289,5,'#fff')}<rect x="38" y="503" width="124" height="48" rx="24" fill="#a9b5cf"/>${ci(62,527,18,'#eef1f8')}${ci(138,527,18,'#eef1f8')}<rect x="94" y="525" width="12" height="4" rx="2" fill="#18223d"/><g fill="none" stroke="#5b6a90" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M60 280H41m7-7-7 7 7 7"/><path d="m41 363 9-8 9 8v9H41z"/><path d="M138 359h6l7-6v20l-7-6h-6zM158 359l7 8m0-8-7 8"/><path d="M62 519v8M56 522a8 8 0 1 0 12 0"/><path d="M131 523v-3h14v14h-14v-3M129 527h10m-4-4 4 4-4 4"/></g></g>`}};
 let R,KEYS,N,GOAL,MANY; // the remote on screen, the names of its app buttons, how many, the tutorial's one, and how many in a word
 const BY=$('by').innerHTML;
 const svg=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -48,19 +50,29 @@ const wedge=d=>{const p=(r,t)=>{const a=(d+t)*Math.PI/180;return `${(100+r*Math.
 let SPOT;
 const spots=()=>Object.entries(SPOT).map(([k,[x,y,r,d,c]])=>`<g class="hit" data-hit="${k}" style="--c:${c||R.ink||'#fff'}">${d||`<circle cx="${x}" cy="${y}" r="${r}"/>`}<circle class="wave" cx="${x}" cy="${y}" r="${r}"/></g>`).join('');
 function tap(k){ // the button dips and glows, and a ring spreads from it
-  const g=$('mine').querySelector(`[data-hit="${k}"]`),[lit,wave]=g.children;
+  const g=$('mine').querySelector(`[data-hit="${k}"]`),[lit,wave]=g.children,side=$('mine').querySelector(`[data-side="${k}"]`);
   for(const e of[lit,wave])e.getAnimations().forEach(a=>a.cancel());
   const key=Z()&&$('dots').children[k-1];if(key&&!still.matches)key.firstChild.animate([{transform:'scale(.9)'},{}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'});
-  const dip=still.matches?{}:{transform:'scale(.86)'};
+  const dip=still.matches?{}:{transform:side?'translateX(-7px)':'scale(.86)'}; // a button on the side goes in
+  if(side&&!still.matches){side.getAnimations().forEach(a=>a.cancel());side.animate([dip,{transform:'none',offset:.35},{transform:'none'}],{duration:620,easing:'ease-out'})}
   lit.animate([{opacity:1,...dip},{opacity:1,transform:'none',offset:.35},{opacity:0,transform:'none'}],{duration:620,easing:'ease-out'});
   if(!still.matches)wave.animate([{opacity:.9,transform:'scale(1)'},{opacity:0,transform:`scale(${SPOT[k][2]>70?1.3:2.1})`}],{duration:620,easing:'cubic-bezier(.16,1,.3,1)'});
+}
+// A press that motekey only shows. Zoomed in, the drawing slides to the buttons above for a moment.
+let peeking;
+function peek(on){clearTimeout(peeking);$('stage').classList.toggle('peek',on);if(on)peeking=setTimeout(()=>peek(false),1300)}
+function light(k){
+  if(!R||!R.more||!S.scene)return; // only for a remote drawn with these buttons
+  if(!Z()||S.scene!=='home'||S.tour||SPOT[k][1]>340)return tap(k);
+  const there=$('stage').classList.contains('peek');peek(true);
+  there||still.matches?tap(k):setTimeout(()=>tap(k),260); // once it is in view
 }
 function setRemote(model){
   if(R===REMOTES[model])return;
   const mid=S.scene==='pick';if(mid)closePick(false); // its button may not exist on the other remote
   R=REMOTES[model];KEYS=R.keys.map(k=>NAMES[k]);N=KEYS.length;GOAL=R.goal||2;MANY=N===2?'two':'six';const o=R.pad,g=R.ring||76;
   if(S.f<6&&S.f>=N)S.f=0;if(S.tour>1&&S.tour<5){S.tour=1;S.f=0} // the tutorial starts over on the other remote
-  SPOT={up:[100,o,g,wedge(-90)],right:[100,o,g,wedge(0)],down:[100,o,g,wedge(90)],left:[100,o,g,wedge(180)],ok:[100,o,33],back:R.back,home:R.home,...Object.fromEntries(R.at.map((p,i)=>[i+1,[...p,R.r,`<path d="${R.shape(p,i)}"/>`,HUE[i]]]))};
+  SPOT={up:[100,o,g,wedge(-90)],right:[100,o,g,wedge(0)],down:[100,o,g,wedge(90)],left:[100,o,g,wedge(180)],ok:[100,o,33],back:R.back,home:R.home,...R.more,...Object.fromEntries(R.at.map((p,i)=>[i+1,[...p,R.r,`<path d="${R.shape(p,i)}"/>`,HUE[i]]]))};
   const[bx,by,bw,bh]=R.bars||[],name=$('rname')?$('rname').textContent:'';
   $('mine').innerHTML=`<svg viewBox="0 0 200 1000" aria-hidden="true">${R.art||`<rect width="200" height="1000" rx="${R.rx}" fill="#53648f"/>${R.dots.map(d=>ci(...d,'#18223d')).join('')}${ci(100,o,33,'#2b3860')}${bx.map(x=>`<rect x="${x}" y="${by}" width="${bw}" height="${bh}" rx="${bw/2}" fill="#18223d"/>`).join('')}${['#ff5d5d','#62c65b','#ffc94d','#5b8dff'].map((c,i)=>ci(37+i*42,...R.colours,c)).join('')}`}${R.at.map((p,i)=>{const d=R.shape(p,i);return`<path d="${d}" fill="${R.key||'#18223d'}"/><g class="a"><path d="${d}" fill="${HUE[i]}"/><path class="halo" d="${R.shape(p,i,2)}"/></g>`}).join('')}${spots()}</svg><span class="tag"${name?'':' hidden'}>${svg('<path d="m7 7.5 10 9-5 4.5V3l5 4.5-10 9"/>')}<b id="rname">${esc(name)}</b></span>`;
   N===2?$('home').before($('mine')):$('menu').after($('mine')); // zoomed in, the dots lie on the drawing
@@ -279,8 +291,8 @@ function mine(u){
   const f=DANCE[Math.floor(Math.random()*DANCE.length)];
   [...$('menu').querySelector('.logo g').children].forEach((d,i)=>{const[k,duration,delay]=f(i);d.animate(k,{duration,delay,easing:'ease-in-out'})});
 }
-function press(k,light=true){
-  if(!S.scene)return;if(light)tap(k);
+function press(k,glow=true){
+  if(!S.scene)return;peek(false);if(glow)tap(k);
   if(S.scene==='intro')return k==='back'?goodbye():S.beat?(k==='ok'&&startTour()):intro(1);
   if(S.scene==='splash'){return land()}
   if(S.tour)return tourPress(k);
@@ -317,7 +329,7 @@ const news={ // what the updater says
   found:u=>{S.known=true;S.next=u.version;S.news=u.notes;return 'found'}, latest:()=>{S.known=false;return 'latest'},
   loading:u=>{S.prog=u.step;return 'loading'}, cancelled:()=>'found'};
 window.motekey={
-  press,mine,
+  press,mine,light,
   app(k){const i=R.keys.indexOf(k);if(i>=0)press(String(i+1))}, // an app button, as its position in NAMES
   hold(){if(onUpdates())Native.notes()},
   apps(list){ // [{pkg, label, stamp}] of everything that can be opened
