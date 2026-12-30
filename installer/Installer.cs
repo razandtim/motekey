@@ -66,7 +66,7 @@ namespace Motekey
         /// <summary>Which motekey to install. Empty means the newest.</summary>
         public void Use(string version)
         {
-            if (!Regex.IsMatch(version, @"\A(\d+(\.\d+){1,3}(-beta\.\d+)?)?\z")) throw new Fail("MK-22", "no such version");
+            if (!Regex.IsMatch(version, @"\A(\d+(\.\d+){1,3}(-beta(\.\d+){1,2})?)?\z")) throw new Fail("MK-22", "no such version");
             wanted = version;
         }
 
@@ -269,7 +269,7 @@ namespace Motekey
             return File.ReadAllText(json);
         }
 
-        static string Tag(string release) { return Regex.Match(release, "\"tag_name\"\\s*:\\s*\"v?([\\d.]+(?:-beta\\.\\d+)?)\"").Groups[1].Value; }
+        static string Tag(string release) { return Regex.Match(release, "\"tag_name\"\\s*:\\s*\"v?([\\d.]+(?:-beta(?:\\.\\d+){1,2})?)\"").Groups[1].Value; }
 
         async Task GetApp()
         {

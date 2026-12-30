@@ -22,7 +22,7 @@ static class Test
             Try("INSTALL_FAILED_INSUFFICIENT_STORAGE", "MK-31"), Try("INSTALL_FAILED_VERIFICATION_FAILURE", "MK-32"),
             Try("INSTALL_FAILED_UPDATE_INCOMPATIBLE", "MK-33"), Try("INSTALL_FAILED_INTERNAL_ERROR", "MK-39 INSTALL_FAILED_INTERNAL_ERROR"),
             Try("pulled", "MK-13 adb: adb: device offline"), Try("autostart", "MK-41 AUTO_START: ignore"), Try("never on", "MK-51"), Try("odd list", "MK-51"),
-            Try("no start", "MK-61"), Try("kept on", "MK-71"), Try("newer on it", "on", use: "1.0"), Try("newer on it", "MK-39 INSTALL_FAILED_VERSION_DOWNGRADE"), Try("", "MK-22 HTTP error 404", use: "0.9.9"), Try("", "MK-22 no such version", use: "1.0/../x"), Try("", "MK-22 HTTP error 404", use: "0.9-beta.9"), Try("", "MK-22 no such version", use: "1.0-beta.x"), Try("wifi stays", "MK-71"), Address(),
+            Try("no start", "MK-61"), Try("kept on", "MK-71"), Try("newer on it", "on", use: "1.0"), Try("newer on it", "MK-39 INSTALL_FAILED_VERSION_DOWNGRADE"), Try("", "MK-22 HTTP error 404", use: "0.9.9"), Try("", "MK-22 no such version", use: "1.0/../x"), Try("", "MK-22 HTTP error 404", use: "0.9-beta.9"), Try("", "MK-22 HTTP error 404", use: "0.9-beta.9.1"), Try("", "MK-22 no such version", use: "1.0-beta.x"), Try("wifi stays", "MK-71"), Address(),
             Downloads("busy twice", "hello after 3", "504", "503", "200"), Downloads("busy for long", "MK-22 HTTP error 504 after 3", "504", "504", "504", "200"),
             Downloads("not there", "MK-22 HTTP error 404 after 1", "404", "200"), Downloads("cut off", "hello after 2", "cut", "200"));
         Swaps();

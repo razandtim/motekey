@@ -238,7 +238,7 @@ function panel(){
   return `<h2>Menu</h2><p>${S.known?`<b>Version ${nx()} is ready to install.</b>`:'Updates, your remote, the tutorial and about.'}</p>${ok('Open the menu')}`;
 }
 // 1.1-beta.4 is shown as 1.1 beta 4
-const named=v=>v.replace(/-beta\.(\d+)$/,' beta $1'), trial=()=>S.have.includes('-');
+const named=v=>v.replace(/-beta\.([\d.]+)$/,' beta $1'), trial=()=>S.have.includes('-');
 const v=()=>esc(named(S.have)), nx=()=>esc(named(S.next));
 const act=(i,t)=>`<button class="act${S.b===i?' on':''}" tabindex="-1" data-b="${i}">${t}</button>`;
 function updates(){

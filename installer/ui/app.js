@@ -103,9 +103,9 @@ L.onpointerenter=e=>{if(e.pointerType==='mouse')dance()};
 L.onclick=()=>M.classList.contains('logs')?unlog():flip(!M.classList.contains('made'));
 /* Behind the logo: Updates, and what is new in every version. The texts are the releases on GitHub. */
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
-// a trial like 1.1-beta.4 comes before 1.1 itself, and is shown as 1.1 beta 4
-const newer=(a,b)=>{const[x,y]=[a,b].map(v=>{const[n,t]=v.split('-beta.'),p=n.split('.').map(Number);return[p[0]||0,p[1]||0,p[2]||0,t?+t:Infinity]});for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
-const named=v=>v.replace(/-beta\.(\d+)$/,' beta $1');
+// a trial like 1.1-beta.4 comes before 1.1 itself, and is shown as 1.1 beta 4. 1.1-beta.6.1 is a small change to beta 6
+const newer=(a,b)=>{const[x,y]=[a,b].map(v=>{const[n,t]=v.split('-beta.'),p=n.split('.').map(Number),q=t?t.split('.').map(Number):[Infinity];return[p[0]||0,p[1]||0,p[2]||0,q[0],q[1]||0]});for(let i=0;i<5;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
+const named=v=>v.replace(/-beta\.([\d.]+)$/,' beta $1');
 // asks GitHub what is out, and turns the dots and Updates yellow when that includes a newer installer
 // a release GitHub calls a pre-release is a trial version: it is in the list, but never the newest
 let found=null,shown=0,opener=null;
