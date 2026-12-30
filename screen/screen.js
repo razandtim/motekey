@@ -130,7 +130,7 @@ function arrive(small){
   document.querySelectorAll('#mine .a').forEach(e=>ride.push(e.animate([{visibility:'visible'},{visibility:'visible'}],250))); // its own colours stay until the dots have faded in on them
 }
 function draw(){
-  const was=$('stage').classList.contains('zoom'),small=!$('mine').classList.contains('away');dress();
+  const was=$('stage').classList.contains('zoom'),small=!$('mine').classList.contains('away'),list=x=>x==='pick'||x==='done';dress();$('stage').classList.toggle('swap',Z()&&(list(S.scene)||list(last)));
   const seen=S.scene==='intro'&&S.beat||S.scene==='home'&&S.tour||S.remote&&(S.scene==='home'||S.scene==='menu'&&S.m===1);
   $('home').classList.toggle('unnamed',!!S.first);
   $('mine').className=(S.scene==='intro'?'all bare':S.f>5?'all':'')+(S.power==='on'||S.tour?'':' asleep')+(seen?'':S.scene==='pick'||S.scene==='done'||S.scene==='menu'&&S.m!==1?' away quick':' away');$('home').classList.toggle('solo',!S.remote&&!S.tour);
@@ -299,6 +299,10 @@ function grow(open){
   if(still.matches)return;
   const vis={visibility:'visible'};
   el.animate(open?[{transform:small,...vis},{transform:'none',...vis}]:[{transform:'none',...vis},{transform:small,...vis}],{duration:open?460:340,easing:open?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.3,0,.1,1)'});
+  if(!Z())return;
+  const dot=$('dots').children[i].firstChild; // the circle is this button, which stays empty until it is back. Then the icon comes
+  dot.animate([{opacity:0},{opacity:0}],open?200:325);
+  if(!open&&dot.firstElementChild)dot.firstElementChild.animate([{opacity:0},{opacity:0,offset:.68},{opacity:1}],480);
 }
 function show(s){S.scene=s;for(const n of['home','menu','pick','done','splash','intro'])$(n).classList.toggle('off',n!==s);draw()}
 function openPick(){S.row=Math.max(0,opts().findIndex(o=>o.app===S.map[S.f]));drawRows();grow(true);show('pick')}

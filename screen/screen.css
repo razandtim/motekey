@@ -139,6 +139,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #mine{transform-origin:0 0}#mine .rest{transition:opacity .4s}
 .zoom #mine{transform:translate(-684px,-1781.4px) scale(4.6);transition:transform .7s var(--out),opacity .22s}
 .zoom #mine.away{opacity:0} /* fades with the dots that lie on it, and stays where it is */
+/* To and from the app list, one screen is gone before the other comes, so they never show through each other */
+.swap .scene{transition:opacity .16s .11s,visibility 0s .11s}.swap .scene.off{transition:opacity .1s,visibility 0s .1s}
+.swap.zoom #mine{transition:transform .7s var(--out),opacity .16s .11s}.swap.zoom #mine.away{transition:opacity .1s}
 .zoom #mine .rest{opacity:.55}.zoom #mine .a,.zoom #mine .hit:is([data-hit="1"],[data-hit="2"]){visibility:hidden}
 .zoom .dots{transition:transform .7s var(--out);transform-origin:0 0}.zoom.peek .dots{transform:translateY(920px)}.zoom.peek #mine{transform:translate(-684px,-861.4px) scale(4.6)}
 .zoom #mine .tag{right:auto;left:100px;top:570.5px;transform:translateX(-50%) scale(.21739);transform-origin:50% 0;color:var(--navy)}
