@@ -5,7 +5,7 @@
     <OutputType>WinExe</OutputType>
     <PlatformTarget>x64</PlatformTarget>
     <LangVersion>7.3</LangVersion>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>motekey installer</Product>
     <AssemblyTitle>motekey installer</AssemblyTitle>
     <Company>Razvan Andrei Timofte</Company>
@@ -14,6 +14,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableDefaultItems>false</EnableDefaultItems>
     <DebugType>none</DebugType>
+    <DefineConstants Condition="'$(UpdateTest)' != ''">$(DefineConstants);UPDATETEST</DefineConstants>
     <GenerateSupportedRuntime>true</GenerateSupportedRuntime>
     <WebView2LoaderPreference>Dynamic</WebView2LoaderPreference>
   </PropertyGroup>

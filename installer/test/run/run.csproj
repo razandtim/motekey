@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><DefineConstants>TEST</DefineConstants></PropertyGroup>
-  <ItemGroup><Compile Include="../../Adb.cs;../../Installer.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../../Adb.cs;../../Installer.cs;../../Update.cs"/></ItemGroup>
 </Project>

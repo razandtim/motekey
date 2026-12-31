@@ -16,7 +16,8 @@ namespace Motekey
     sealed class Fail : Exception
     {
         public readonly string Code;
-        public Fail(string code, string said) : base(said) { Code = code; }
+        public readonly bool Passing; // it may well work a moment later
+        public Fail(string code, string said, bool passing = false) : base(said) { Code = code; Passing = passing; }
     }
 
     /// <summary>
@@ -32,7 +33,12 @@ namespace Motekey
 #else
             "windows.zip";
 #endif
-        const string All = "https://api.github.com/repos/razandtim/motekey/releases?per_page=100", Tagged = "https://api.github.com/repos/razandtim/motekey/releases/tags/v", Latest = "https://api.github.com/repos/razandtim/motekey/releases/latest";
+#if UPDATETEST // the "old" installer in the update test, which asks the test instead of GitHub
+        const string All = "http://127.0.0.1:8099/releases", Files = "http://127.0.0.1:8099/";
+#else
+        const string All = "https://api.github.com/repos/razandtim/motekey/releases?per_page=100", Files = "https://github.com/razandtim/motekey/releases/download/";
+#endif
+        const string Tagged = "https://api.github.com/repos/razandtim/motekey/releases/tags/v", Latest = "https://api.github.com/repos/razandtim/motekey/releases/latest";
         static readonly Regex Found = new Regex(@"_adb-tls-(connect|pairing)\._tcp\.?\s+(\S+):(\d+)\s*$", RegexOptions.Multiline);
         static readonly Regex Lost = new Regex(@"error: (device|no devices|closed|timeout|protocol fault)|device offline|device '[^']*' not found");
 
@@ -45,6 +51,13 @@ namespace Motekey
         Task prepared;
         int tries; // goes up with every new address or code, so that an old answer changes nothing
         string tv, host, port; // the TV we are connected to, and where it is
+        bool usb; // a TV without Wireless debugging: USB debugging answers on the network too, and the TV asks instead of showing a code
+        const string UsbPort = "5555";
+#if TEST
+        const int AllowSeconds = 6;
+#else
+        const int AllowSeconds = 60;
+#endif
 
         public string Version { get; private set; }
         public string TvName { get; private set; }
@@ -53,7 +66,7 @@ namespace Motekey
         /// <summary>Which motekey to install. Empty means the newest.</summary>
         public void Use(string version)
         {
-            if (!Regex.IsMatch(version, @"\A(\d+(\.\d+){1,3})?\z")) throw new Fail("MK-22", "no such version");
+            if (!Regex.IsMatch(version, @"\A(\d+(\.\d+){1,3}(-beta(\.\d+){1,2})?)?\z")) throw new Fail("MK-22", "no such version");
             wanted = version;
         }
 
@@ -89,17 +102,30 @@ namespace Motekey
             await adb.Start();
         }
 
-        async Task Download(string url, string file, string code)
+        /// <summary>Tries three times, because GitHub now and then fails for a moment.</summary>
+        internal async Task Download(string url, string file, string code)
+        {
+            for (int again = 2; ; again--)
+            {
+                try { await DownloadOnce(url, file, code); return; }
+                catch (Fail f) when (f.Passing && again > 0) { }
+                await Task.Delay(again == 2 ? 2000 : 5000);
+            }
+        }
+
+        async Task DownloadOnce(string url, string file, string code)
         {
             try
             {
                 using (var r = await web.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
                 {
+                    if ((int)r.StatusCode >= 500) throw new Fail(code, "HTTP error " + (int)r.StatusCode, true);
                     if (!r.IsSuccessStatusCode) throw new Fail(code, "HTTP error " + (int)r.StatusCode);
                     using (var to = File.Create(file)) await r.Content.CopyToAsync(to);
                 }
             }
-            catch (HttpRequestException e) { throw new Fail(code, (e.InnerException ?? e).Message); }
+            catch (HttpRequestException e) { throw new Fail(code, (e.InnerException ?? e).Message, true); }
+            catch (IOException e) when (e.InnerException != null) { throw new Fail(code, e.InnerException.Message, true); } // cut off halfway
             catch (TaskCanceledException) { throw new Fail(code, "timeout"); }
         }
 
@@ -132,7 +158,11 @@ namespace Motekey
             if (!IPAddress.TryParse(ip, out parsed) || !int.TryParse(tvPort, out n) || n < 1 || n > 65535) throw new Fail("MK-11", "not an address");
             host = parsed.ToString();
             port = n.ToString();
+            usb = false;
         }
+
+        /// <summary>The address of a TV that only has USB debugging. There is no code: the TV asks when we connect.</summary>
+        public void UsbAddress(string ip) { Address(ip, UsbPort); usb = true; }
 
         /// <summary>pairPort is only needed next to an address typed by hand.</summary>
         public async Task Pair(string code, string pairPort)
@@ -177,6 +207,7 @@ namespace Motekey
 
         async Task Connect()
         {
+            if (usb) { await ConnectUsb(); return; }
             var said = "device offline";
             for (var i = 0; i < 12; i++)
             {
@@ -191,9 +222,32 @@ namespace Motekey
                 tv = host + ":" + at;
                 said = await adb.Run(15, "connect", tv);
                 if (await adb.Run(10, "-s", tv, "get-state") != "device") continue;
-                TvName = Regex.Replace(await Shell("getprop ro.product.model; getprop ro.build.version.release"), @"\s*\n\s*", ", Android ");
+                await Name();
                 return;
             }
+            throw new Fail("MK-13", "adb: " + Clean(said));
+        }
+
+        async Task Name() { TvName = Regex.Replace(await Shell("getprop ro.product.model; getprop ro.build.version.release"), @"\s*\n\s*", ", Android "); }
+
+        /// <summary>Waits for the person to choose Allow on the TV. A TV that does not answer at all is given up on sooner.</summary>
+        async Task ConnectUsb()
+        {
+            await Prepare();
+            tv = host + ":" + port;
+            var asked = false;
+            var said = "";
+            var end = DateTime.UtcNow.AddSeconds(AllowSeconds);
+            for (var i = 0; DateTime.UtcNow < end && (asked || i < 4); i++)
+            {
+                if (i > 0) await Task.Delay(1000);
+                if (!asked) said = await adb.Run(15, "connect", tv);
+                var state = await adb.Run(10, "-s", tv, "get-state");
+                if (state == "device") { await Name(); return; }
+                asked = state.Contains("unauthorized") || state.Contains("authorizing");
+            }
+            await adb.Run(5, "disconnect", tv); // so that the TV asks again next time
+            if (asked) throw new Fail("MK-14", "adb: device unauthorized");
             throw new Fail("MK-13", "adb: " + Clean(said));
         }
 
@@ -215,7 +269,7 @@ namespace Motekey
             return File.ReadAllText(json);
         }
 
-        static string Tag(string release) { return Regex.Match(release, "\"tag_name\"\\s*:\\s*\"v?([\\d.]+)\"").Groups[1].Value; }
+        static string Tag(string release) { return Regex.Match(release, "\"tag_name\"\\s*:\\s*\"v?([\\d.]+(?:-beta(?:\\.\\d+){1,2})?)\"").Groups[1].Value; }
 
         async Task GetApp()
         {
@@ -224,11 +278,25 @@ namespace Motekey
             if (Tag(text) == "" || !asset.Success) throw new Fail("MK-22", "the release has no motekey.apk yet");
             var apk = Path.Combine(Dir, "motekey.apk");
             await Download(asset.Groups[2].Value, apk, "MK-22");
-            using (var sha = SHA256.Create())
-            using (var f = File.OpenRead(apk))
-                if (BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant() != asset.Groups[1].Value)
-                    throw new Fail("MK-23", "checksum does not match");
+            if (Sha(apk) != asset.Groups[1].Value) throw new Fail("MK-23", "checksum does not match");
             Version = Tag(text);
+        }
+
+        static string Sha(string file)
+        {
+            using (var sha = SHA256.Create())
+            using (var f = File.OpenRead(file))
+                return BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
+        }
+
+        /// <summary>Downloads a newer installer and puts it in this folder. Returns the program to start. digest is what GitHub says about the file.</summary>
+        public async Task<string> GetInstaller(string url, string digest, string folder)
+        {
+            if (!url.StartsWith(Files) || !Regex.IsMatch(url, @"/motekey-installer\.zip\z") || !Regex.IsMatch(digest, @"\Asha256:[0-9a-f]{64}\z")) throw new Fail("MK-81", "not our download");
+            var zip = Path.Combine(Dir, "installer.zip");
+            await Download(url, zip, "MK-81");
+            if ("sha256:" + Sha(zip) != digest) throw new Fail("MK-81", "checksum does not match");
+            return Update.Swap(zip, folder);
         }
 
         async Task Install()
@@ -311,7 +379,7 @@ namespace Motekey
                 if (await adb.Run(5, "-s", tv, "get-state") != "device") return;
                 await Task.Delay(1000);
             }
-            throw new Fail("MK-71", "Wireless debugging is still on");
+            throw new Fail("MK-71", "debugging is still on");
         }
 
         /// <summary>Forgets this TV, to start again or to go on to another one.</summary>
@@ -320,6 +388,7 @@ namespace Motekey
             tries++;
             if (tv != null) await adb.Run(5, "disconnect", tv);
             tv = host = port = TvName = null;
+            usb = false;
         }
 
         async Task<string> Shell(string command)

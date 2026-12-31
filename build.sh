@@ -11,6 +11,10 @@ javac -d build/test -cp /usr/share/java/com.android.json.jar src/ro/razandtim/mo
 java -cp build/test:/usr/share/java/com.android.json.jar ro.razandtim.motekey.ReleaseTest
 javac -d build/test src/ro/razandtim/motekey/RemoteModel.java test/RemoteModelTest.java
 java -cp build/test ro.razandtim.motekey.RemoteModelTest
+javac -d build/test -cp "$J" src/ro/razandtim/motekey/Buttons.java test/ButtonsTest.java
+java -cp "build/test:$J" ro.razandtim.motekey.ButtonsTest
+javac -d build/test src/ro/razandtim/motekey/VolumePause.java test/VolumePauseTest.java
+java -cp build/test ro.razandtim.motekey.VolumePauseTest
 
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -A screen -I "$J" -F build/unsigned.apk
 javac -nowarn -source 8 -target 8 -bootclasspath "$J" -d build/classes $(find src build/gen -name '*.java')

@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
+import android.media.AudioManager;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
@@ -54,6 +57,7 @@ public class MainActivity extends Activity {
     private Messenger link;
     private Bundle state; // the last STATE from Link
     private boolean pageReady, front;
+    private boolean listening; // to the volume
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -114,6 +118,8 @@ public class MainActivity extends Activity {
         super.onResume();
         front = true;
         toLink(Message.obtain(null, Link.FRONT, 1, 0));
+        if (!listening) registerReceiver(volumeMoved, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
+        listening = true;
         if (web != null) web.onResume();
         if (pageReady) {
             refresh();
@@ -125,7 +131,10 @@ public class MainActivity extends Activity {
     protected void onPause() {
         front = false;
         toLink(Message.obtain(null, Link.FRONT, 0, 0));
+        if (pageReady) tell("release"); // the button comes up somewhere else
         if (web != null) web.onPause();
+        if (listening) unregisterReceiver(volumeMoved);
+        listening = false;
         super.onPause();
     }
 
@@ -156,6 +165,7 @@ public class MainActivity extends Activity {
             else if (key.equals("back")) finish();
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN && key.equals("ok") && event.getRepeatCount() == 3 && pageReady) tell("hold"); // about half a second
+        if (event.getAction() == KeyEvent.ACTION_UP && key.equals("ok") && pageReady) tell("release");
         return true;
     }
 
@@ -178,6 +188,29 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** A button that does nothing in motekey, but is drawn on some remotes. */
+    private static String lit(int code) {
+        switch (code) {
+            case KeyEvent.KEYCODE_HOME: return "home";
+            case KeyEvent.KEYCODE_VOLUME_MUTE: return "mute";
+            case KeyEvent.KEYCODE_ASSIST:
+            case KeyEvent.KEYCODE_SEARCH:
+            case 231: return "assist"; // KEYCODE_VOICE_ASSIST
+            case KeyEvent.KEYCODE_POWER: return "power";
+            case KeyEvent.KEYCODE_TV_INPUT: return "input";
+            default: return null;
+        }
+    }
+
+    /** Android TV shows the volume buttons to no app, so this goes by the volume itself. */
+    private final BroadcastReceiver volumeMoved = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (!pageReady || i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
+            int by = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", 0) - i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", 0);
+            if (by != 0) tell("light", by > 0 ? "louder" : "quieter");
+        }
+    };
+
     private void press(String key, boolean light) { tell("press", key, light); }
 
     // ---- KeyService, in the main process
@@ -189,7 +222,9 @@ public class MainActivity extends Activity {
                 sendButtons();
                 sendPower();
             } else if (m.what == Link.KEY && pageReady) {
-                press(String.valueOf(m.arg1 + 1), true);
+                tell("app", m.arg1);
+            } else if (m.what == Link.LIGHT && pageReady && lit(m.arg1) != null) {
+                tell("light", lit(m.arg1));
             }
         }
     });
@@ -277,6 +312,7 @@ public class MainActivity extends Activity {
                                 .put("label", r.activityInfo.applicationInfo.loadLabel(pm).toString()));
                         }
                     }
+                    if (Buttons.allApps(MainActivity.this) != null) list.put(new JSONObject().put("pkg", Buttons.ALL_APPS).put("stamp", 0).put("label", "All apps"));
                     tell("apps", list);
                     Remote who = Remote.find(MainActivity.this);
                     tell("remote", who == null ? JSONObject.NULL : new JSONObject().put("name", who.name).put("model", who.model));
@@ -316,7 +352,8 @@ public class MainActivity extends Activity {
     private final class Native {
         @JavascriptInterface public String start() throws JSONException {
             return new JSONObject().put("first", !prefs().getBoolean("welcomed", false))
-                .put("remote", prefs().getBoolean("remote", true)).put("turn", prefs().getInt("turn", 0)).put("version", Updater.installedVersion(MainActivity.this)).toString();
+                .put("remote", prefs().getBoolean("remote", true)).put("turn", prefs().getInt("turn", 0))
+                .put("model", prefs().getString("model", "")).put("look", prefs().getString("look", "")).put("version", Updater.installedVersion(MainActivity.this)).toString();
         }
 
         @JavascriptInterface public void ready() {
@@ -351,6 +388,10 @@ public class MainActivity extends Activity {
         /** Which start animation comes next. */
         @JavascriptInterface public void turn(int next) { prefs().edit().putInt("turn", next).apply(); }
         @JavascriptInterface public void showRemote(boolean show) { prefs().edit().putBoolean("remote", show).apply(); }
+        /** The remote seen last, so the right one is drawn at once next time. */
+        @JavascriptInterface public void model(String model) { prefs().edit().putString("model", model).apply(); }
+        /** "zoom", "dots" or "pills", or empty to follow the remote. */
+        @JavascriptInterface public void look(String look) { prefs().edit().putString("look", look).apply(); }
         @JavascriptInterface public void check() { updater.check(false); }
         @JavascriptInterface public void install() { updater.install(); }
         @JavascriptInterface public void notes() { updater.mine(); }

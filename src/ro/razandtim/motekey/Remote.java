@@ -8,8 +8,8 @@ import android.os.Build;
 import android.util.Log;
 import android.view.InputDevice;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 /** The TV's paired remote: the name shown in the Bluetooth menu, and its model. */
 final class Remote {
@@ -24,23 +24,26 @@ final class Remote {
     /** The remote, or null if none is known. Prefers one that is connected. */
     static Remote find(Context c) {
         try {
-            Set<String> connected = new HashSet<String>();
+            Map<String, String> connected = new HashMap<String, String>(); // factory name to model, or to null if not a remote we know
             for (int id : InputDevice.getDeviceIds()) {
                 InputDevice d = InputDevice.getDevice(id);
-                if (d != null) connected.add(RemoteModel.whole(d.getName()));
+                if (d == null) continue;
+                String name = RemoteModel.whole(d.getName()), model = RemoteModel.of(name, d.getVendorId(), d.getProductId());
+                if (model != null || !connected.containsKey(name)) connected.put(name, model);
             }
             Remote plugged = null; // by its factory name, for when the Bluetooth menu cannot be read
-            for (String name : connected) if (RemoteModel.of(name) != null) plugged = new Remote(name, RemoteModel.of(name));
+            for (Map.Entry<String, String> e : connected.entrySet()) if (e.getValue() != null) plugged = new Remote(e.getKey(), e.getValue());
             BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
             if (bt == null || !mayAsk(c)) return plugged;
             Remote found = null;
             for (BluetoothDevice d : bt.getBondedDevices()) {
                 String factoryName = d.getName();
-                String model = RemoteModel.of(factoryName);
+                String model = connected.get(factoryName);
+                if (model == null) model = RemoteModel.of(factoryName);
                 if (model == null) continue;
                 String alias = alias(d);
                 Remote r = new Remote(alias == null || alias.trim().isEmpty() ? factoryName : alias, model);
-                if (connected.contains(factoryName)) return r;
+                if (connected.containsKey(factoryName)) return r;
                 if (found == null) found = r;
             }
             return found == null ? plugged : found;
