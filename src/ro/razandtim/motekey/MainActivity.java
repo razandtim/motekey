@@ -14,6 +14,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
+import android.hardware.input.InputManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -43,6 +44,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /** Shows screen/index.html, which draws everything, and connects it to the TV. Runs in the ":screen" process. */
@@ -119,6 +121,7 @@ public class MainActivity extends Activity {
         front = true;
         toLink(Message.obtain(null, Link.FRONT, 1, 0));
         if (!listening) registerReceiver(volumeMoved, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
+        if (!listening) getSystemService(InputManager.class).registerInputDeviceListener(devices, main);
         listening = true;
         if (web != null) web.onResume();
         if (pageReady) {
@@ -133,7 +136,10 @@ public class MainActivity extends Activity {
         toLink(Message.obtain(null, Link.FRONT, 0, 0));
         if (pageReady) tell("release"); // the button comes up somewhere else
         if (web != null) web.onPause();
-        if (listening) unregisterReceiver(volumeMoved);
+        if (listening) {
+            unregisterReceiver(volumeMoved);
+            getSystemService(InputManager.class).unregisterInputDeviceListener(devices);
+        }
         listening = false;
         super.onPause();
     }
@@ -161,7 +167,7 @@ public class MainActivity extends Activity {
         if (key == null) return super.dispatchKeyEvent(event);
         boolean arrow = !key.equals("ok") && !key.equals("back");
         if (event.getAction() == KeyEvent.ACTION_DOWN && (arrow || event.getRepeatCount() == 0)) {
-            if (pageReady) press(key, !Buttons.fromController(event)); // the drawn remote lights up only for a remote
+            if (pageReady) tell("press", key, !Buttons.fromController(event), Remote.model(event.getDevice())); // the drawn remote lights up only for a remote
             else if (key.equals("back")) finish();
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN && key.equals("ok") && event.getRepeatCount() == 3 && pageReady) tell("hold"); // about half a second
@@ -211,7 +217,21 @@ public class MainActivity extends Activity {
         }
     };
 
-    private void press(String key, boolean light) { tell("press", key, light); }
+    /** A remote was connected, or went to sleep. Each one is several input devices, so this waits for the last. */
+    private final InputManager.InputDeviceListener devices = new InputManager.InputDeviceListener() {
+        @Override public void onInputDeviceAdded(int id) { soon(); }
+        @Override public void onInputDeviceRemoved(int id) { soon(); }
+        @Override public void onInputDeviceChanged(int id) {}
+        private void soon() {
+            main.removeCallbacks(remotes);
+            main.postDelayed(remotes, 400);
+        }
+    };
+    private final Runnable remotes = new Runnable() {
+        @Override public void run() {
+            new Thread() { @Override public void run() { sendRemotes(); } }.start();
+        }
+    };
 
     // ---- KeyService, in the main process
 
@@ -222,9 +242,9 @@ public class MainActivity extends Activity {
                 sendButtons();
                 sendPower();
             } else if (m.what == Link.KEY && pageReady) {
-                tell("app", m.arg1);
+                tell("app", m.arg1, m.getData().getString("model"));
             } else if (m.what == Link.LIGHT && pageReady && lit(m.arg1) != null) {
-                tell("light", lit(m.arg1));
+                tell("light", lit(m.arg1), m.getData().getString("model"));
             }
         }
     });
@@ -294,7 +314,7 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    /** Every app that can be opened, and the remote's name. Reading them takes a moment, so not on the main thread. */
+    /** Every app that can be opened, and the remotes. Reading them takes a moment, so not on the main thread. */
     private void sendApps() {
         new Thread() {
             @Override public void run() {
@@ -314,13 +334,23 @@ public class MainActivity extends Activity {
                     }
                     if (Buttons.allApps(MainActivity.this) != null) list.put(new JSONObject().put("pkg", Buttons.ALL_APPS).put("stamp", 0).put("label", "All apps"));
                     tell("apps", list);
-                    Remote who = Remote.find(MainActivity.this);
-                    tell("remote", who == null ? JSONObject.NULL : new JSONObject().put("name", who.name).put("model", who.model));
                 } catch (JSONException e) {
                     throw new IllegalStateException(e);
                 }
+                sendRemotes();
             }
         }.start();
+    }
+
+    /** Not on the main thread either. */
+    private void sendRemotes() {
+        JSONArray list = new JSONArray();
+        try {
+            for (Remote r : Remote.all(this)) list.put(new JSONObject().put("name", r.name).put("model", r.model).put("on", r.connected));
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        tell("remotes", list);
     }
 
     /** Calls motekey.what(args...) in screen.js. From any thread. */
@@ -351,9 +381,13 @@ public class MainActivity extends Activity {
     /** Called by screen.js, on a background thread. Only our own files are ever loaded, so nothing else can reach it. */
     private final class Native {
         @JavascriptInterface public String start() throws JSONException {
+            JSONObject looks = new JSONObject();
+            for (Map.Entry<String, ?> e : prefs().getAll().entrySet()) if (e.getKey().startsWith("look_")) looks.put(e.getKey().substring(5), e.getValue());
+            String model = prefs().getString("model", ""), old = prefs().getString("look", ""); // 1.1 kept one design, for the remote it had
+            if (!model.isEmpty() && !old.isEmpty() && !looks.has(model)) looks.put(model, old);
             return new JSONObject().put("first", !prefs().getBoolean("welcomed", false))
                 .put("remote", prefs().getBoolean("remote", true)).put("turn", prefs().getInt("turn", 0))
-                .put("model", prefs().getString("model", "")).put("look", prefs().getString("look", "")).put("version", Updater.installedVersion(MainActivity.this)).toString();
+                .put("model", model).put("looks", looks).put("version", Updater.installedVersion(MainActivity.this)).toString();
         }
 
         @JavascriptInterface public void ready() {
@@ -390,8 +424,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void showRemote(boolean show) { prefs().edit().putBoolean("remote", show).apply(); }
         /** The remote seen last, so the right one is drawn at once next time. */
         @JavascriptInterface public void model(String model) { prefs().edit().putString("model", model).apply(); }
-        /** "zoom", "dots" or "pills", or empty to follow the remote. */
-        @JavascriptInterface public void look(String look) { prefs().edit().putString("look", look).apply(); }
+        /** "zoom", "dots" or "pills" for this remote, or empty for its own design. */
+        @JavascriptInterface public void look(String model, String look) { prefs().edit().putString("look_" + model, look).apply(); }
+
+        /** The TV's screen for pairing a remote, which Android TV calls "Add accessory". Where that is missing, all Settings. */
+        @JavascriptInterface public void pair() {
+            main.post(new Runnable() {
+                @Override public void run() {
+                    for (String screen : new String[]{"com.google.android.intent.action.CONNECT_INPUT", Settings.ACTION_BLUETOOTH_SETTINGS, Settings.ACTION_SETTINGS}) {
+                        try {
+                            startActivity(new Intent(screen));
+                            return;
+                        } catch (ActivityNotFoundException | SecurityException e) {
+                            Log.w("motekey", "This TV does not open " + screen, e);
+                        }
+                    }
+                    Toast.makeText(MainActivity.this, "Open Settings > Remotes & Accessories", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
         @JavascriptInterface public void check() { updater.check(false); }
         @JavascriptInterface public void install() { updater.install(); }
         @JavascriptInterface public void notes() { updater.mine(); }

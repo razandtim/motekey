@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="ro.razandtim.motekey" android:versionCode="15" android:versionName="1.1">
+    package="ro.razandtim.motekey" android:versionCode="16" android:versionName="1.1.1">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Only for the remote's name in the Bluetooth menu. From Android 12 it is the second one, which the installer grants; without it motekey shows the factory name -->
+    <!-- Only for the remotes' names in the Bluetooth menu. From Android 12 it is the second one, which the installer grants; without it motekey shows the factory name -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- The apps a button can open. From Android 11 an app has to say which ones it looks for -->

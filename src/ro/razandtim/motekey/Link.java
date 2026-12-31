@@ -21,8 +21,8 @@ public class Link extends Service {
     static final int SET = 3;   // arg1: position in Buttons.CODES, data: pkg and label, or no pkg for TV default
     // To the screen
     static final int STATE = 4; // data: running, pkgs, labels
-    static final int KEY = 5;   // arg1: position in Buttons.CODES
-    static final int LIGHT = 6; // arg1: the key code of another button, only to light it up on the drawn remote
+    static final int KEY = 5;   // arg1: position in Buttons.CODES, data: model of the remote
+    static final int LIGHT = 6; // arg1: the key code of another button, only to light it up on the drawn remote, data: model of the remote
 
     private static Link link;
     private static Messenger screen;
@@ -55,12 +55,19 @@ public class Link extends Service {
     }
 
     /** While motekey is on screen the app buttons go to it and open nothing. False if it is not on screen. */
-    static boolean toScreen(int button) {
-        return front && send(Message.obtain(null, KEY, button, 0));
+    static boolean toScreen(int button, String model) {
+        return front && send(from(model, Message.obtain(null, KEY, button, 0)));
     }
 
-    static void light(int code) {
-        if (front) send(Message.obtain(null, LIGHT, code, 0));
+    static void light(int code, String model) {
+        if (front) send(from(model, Message.obtain(null, LIGHT, code, 0)));
+    }
+
+    private static Message from(String model, Message m) {
+        Bundle b = new Bundle();
+        b.putString("model", model);
+        m.setData(b);
+        return m;
     }
 
     static void sendState() {

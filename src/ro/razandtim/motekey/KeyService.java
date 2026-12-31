@@ -78,7 +78,7 @@ public class KeyService extends AccessibilityService {
     protected boolean onKeyEvent(KeyEvent event) {
         int code = event.getKeyCode(), button = Buttons.indexOf(code);
         if (button < 0) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && !Buttons.fromController(event)) Link.light(code);
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && !Buttons.fromController(event)) Link.light(code, Remote.model(event.getDevice()));
             return false; // the TV still gets it
         }
 
@@ -87,7 +87,7 @@ public class KeyService extends AccessibilityService {
         if (event.getRepeatCount() > 0) return held.contains(press);
         held.remove(press);
         if (Buttons.fromController(event)) return false;
-        if (!Link.toScreen(button) && !open(Buttons.CODES[button])) return false;
+        if (!Link.toScreen(button, Remote.model(event.getDevice())) && !open(Buttons.CODES[button])) return false;
         held.add(press);
         return true;
     }

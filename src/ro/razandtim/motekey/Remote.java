@@ -8,49 +8,61 @@ import android.os.Build;
 import android.util.Log;
 import android.view.InputDevice;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
-/** The TV's paired remote: the name shown in the Bluetooth menu, and its model. */
+/** A remote paired with the TV: the name shown in the Bluetooth menu, its model, and if it is connected right now. */
 final class Remote {
     final String name;  // follows renames made in the Bluetooth menu
     final String model; // read from the factory name, so a rename does not change it
+    final boolean connected;
 
-    private Remote(String name, String model) {
+    private Remote(String name, String model, boolean connected) {
         this.name = name;
         this.model = model;
+        this.connected = connected;
     }
 
-    /** The remote, or null if none is known. Prefers one that is connected. */
-    static Remote find(Context c) {
+    /** The model of the remote this key came from, or "" for anything else, such as a keyboard or a controller. */
+    static String model(InputDevice d) {
+        String model = d == null ? null : RemoteModel.of(RemoteModel.whole(d.getName()), d.getVendorId(), d.getProductId());
+        return model == null ? "" : model;
+    }
+
+    /** Every remote motekey can name, one of each model. Of two alike, the connected one. */
+    static Collection<Remote> all(Context c) {
+        Map<String, Remote> found = new TreeMap<String, Remote>(); // by model
         try {
-            Map<String, String> connected = new HashMap<String, String>(); // factory name to model, or to null if not a remote we know
+            Map<String, String> connected = new HashMap<String, String>(); // factory name to model, or to "" if not a remote we know
             for (int id : InputDevice.getDeviceIds()) {
                 InputDevice d = InputDevice.getDevice(id);
                 if (d == null) continue;
-                String name = RemoteModel.whole(d.getName()), model = RemoteModel.of(name, d.getVendorId(), d.getProductId());
-                if (model != null || !connected.containsKey(name)) connected.put(name, model);
+                String name = RemoteModel.whole(d.getName()), model = model(d);
+                if (!model.isEmpty() || !connected.containsKey(name)) connected.put(name, model);
             }
-            Remote plugged = null; // by its factory name, for when the Bluetooth menu cannot be read
-            for (Map.Entry<String, String> e : connected.entrySet()) if (e.getValue() != null) plugged = new Remote(e.getKey(), e.getValue());
             BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
-            if (bt == null || !mayAsk(c)) return plugged;
-            Remote found = null;
-            for (BluetoothDevice d : bt.getBondedDevices()) {
-                String factoryName = d.getName();
-                String model = connected.get(factoryName);
-                if (model == null) model = RemoteModel.of(factoryName);
-                if (model == null) continue;
-                String alias = alias(d);
-                Remote r = new Remote(alias == null || alias.trim().isEmpty() ? factoryName : alias, model);
-                if (connected.containsKey(factoryName)) return r;
-                if (found == null) found = r;
+            if (bt != null && mayAsk(c)) {
+                for (BluetoothDevice d : bt.getBondedDevices()) {
+                    String factoryName = d.getName(), model = connected.get(factoryName);
+                    if (model == null || model.isEmpty()) model = RemoteModel.of(factoryName);
+                    if (model == null) continue;
+                    String alias = alias(d);
+                    Remote known = found.get(model);
+                    if (known == null || !known.connected)
+                        found.put(model, new Remote(alias == null || alias.trim().isEmpty() ? factoryName : alias, model, connected.containsKey(factoryName)));
+                }
             }
-            return found == null ? plugged : found;
-        } catch (RuntimeException e) { // the TV refused Bluetooth access: motekey works without the name
-            Log.w("motekey", "Could not read the remote's name", e);
-            return null;
+            for (Map.Entry<String, String> e : connected.entrySet()) { // by its factory name, for when the Bluetooth menu cannot be read
+                Remote known = found.get(e.getValue());
+                if (e.getValue().isEmpty() || known != null && known.connected) continue;
+                found.put(e.getValue(), new Remote(known == null ? e.getKey() : known.name, e.getValue(), true));
+            }
+        } catch (RuntimeException e) { // the TV refused Bluetooth access: motekey works without the names
+            Log.w("motekey", "Could not read the remotes' names", e);
         }
+        return found.values();
     }
 
     /** From Android 12 the names in the Bluetooth menu need a permission, which the installer grants. */
