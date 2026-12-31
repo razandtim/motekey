@@ -21,9 +21,9 @@ Your TV remote has buttons for Netflix, Prime Video, YouTube and other apps. mot
 
 ## What it does
 
-- **Six buttons, your apps.** Choose any app installed on the TV for each app button, or leave the button as it was.
+- **Your buttons, your apps.** Choose any app installed on the TV for each app button, or leave the button as it was.
 - **Works from any screen.** The buttons open your apps wherever you are on the TV.
-- **Shows your own remote.** It lights up as you press, with the name it has in the TV's Bluetooth menu.
+- **Shows your own remote.** It lights up as you press, with the name it has in the TV's Bluetooth menu. Choose how its buttons look in **Menu > Button design**.
 - **Easy to undo.** Choose "TV default" and the button does what it always did.
 - **Easy to update.** motekey tells you when there is a new version, with its release notes.
 
@@ -42,19 +42,32 @@ A short tutorial lets you practice on the real screen. It is only practice, so y
 
 ## Works with
 
-Tested on **TCL 50C6K, 55C6K and 65C6K** with the **RC833A** Bluetooth remote. Other TCL models may use the same button codes, but they are untested.
+<p align="center"><img src="assets/screens/remotes-unlocked.png" alt="Unlocked in motekey 1.1: two new remotes, for Chromecast with Google TV and Xiaomi TV Stick" width="880"></p>
+
+| Remote | App buttons | Tested on |
+|---|---|---|
+| **TCL RC833A** | Netflix, Prime Video, YouTube, Media Player, TCL Channel, Disney+ | TCL 50C6K, 55C6K and 65C6K |
+| **Chromecast with Google TV** | YouTube, Netflix | Chromecast HD |
+| **Xiaomi TV Stick** | Netflix, Prime Video, YouTube, Apps, Xiaomi TV+ | Xiaomi TV Stick with Android TV 14 |
+| **TCL RC833** | Netflix, Prime Video, YouTube, TCL Channel, TCL Home, Web | Not confirmed on a real one yet |
+
+Other remotes may use the same button codes, but they are untested.
 
 <details>
 <summary>Button codes</summary>
 
 | Button | Key code |
 |---|---|
-| Netflix | 4062 |
-| Prime Video | 4099 |
-| YouTube | 190 |
+| Netflix | 4062, 191 on Chromecast, 193 on Xiaomi |
+| Prime Video | 4099, 194 on Xiaomi |
+| YouTube | 190, 4065 on some RC833 remotes |
 | Media Player | 4057 |
 | TCL Channel | 4020 |
 | Disney+ | 4141 |
+| TCL Home | 4137 |
+| Web | 4159 |
+| Xiaomi TV+ | 192 |
+| Apps | 284 |
 
 </details>
 
@@ -146,11 +159,12 @@ Uninstall it like any other app, in the TV's Settings > Apps. Your buttons go ba
 | **App blocked to protect your device**, from Play Protect | Do not turn Play Protect off. [Use the installer](#install) instead. |
 | **motekey is off** | Press OK on it and turn motekey on in the Accessibility settings. If the TV does not let you, [use the installer](#install). |
 | **Not started yet** | The TV is stopping it from starting. Allow it under Auto Launch in Safety Guard, or [use the installer](#install). |
+| **Holding volume** moves it only one step | Press volume once, then press again and hold. This is how Android TV works while an app like motekey is on. |
 | **Not installed**, under a button | That app was removed from the TV. Choose another one, or install it again. |
 
 ## Privacy
 
-- motekey uses Android's Accessibility service to notice the six buttons. It cannot read the screen and does not store key presses.
+- motekey uses Android's Accessibility service to notice the app buttons. It cannot read the screen and does not store key presses.
 - It uses the Bluetooth permission only to show your remote's name and model. Neither leaves the TV.
 - It goes online only to check for updates, when you open it or ask it to, and only to GitHub.
 

@@ -2,7 +2,7 @@
 
 The installer shows this list when you click its version behind the logo. Newest first; the date goes right after the version.
 
-## 1.1, 2026-12-29
+## 1.1, 2026-12-31
 
 The installer updates itself, and reaches more TVs.
 
