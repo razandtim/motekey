@@ -15,6 +15,8 @@
   <a href="#privacy">Privacy</a>
 </p>
 
+<p align="center"><a href="#works-with"><img src="assets/screens/chromecast-mi-tv-stick-unlocked.png" alt="Chromecast and Mi TV Stick unlocked! New in motekey 1.1" width="880"></a></p>
+
 <p align="center"><img src="assets/screens/before-after.gif" alt="Before: the Media Player button opens Media Player. Then Kodi is chosen for it in motekey. After: the same button opens Kodi on the TV." width="800"></p>
 
 Your TV remote has buttons for Netflix, Prime Video, YouTube and other apps. motekey changes what they open. Press Netflix, get Stremio. Press YouTube, get SmartTube. No root needed.
@@ -41,8 +43,6 @@ A short tutorial lets you practice on the real screen. It is only practice, so y
 <p align="center"><img src="assets/screens/first-run-timmy.gif" alt="The first start: a short tutorial, then Welcome to motekey" width="800"></p>
 
 ## Works with
-
-<p align="center"><img src="assets/screens/remotes-unlocked.png" alt="Unlocked in motekey 1.1: two new remotes, for Chromecast with Google TV and Xiaomi TV Stick" width="880"></p>
 
 | Remote | App buttons | Tested on |
 |---|---|---|
