@@ -193,4 +193,4 @@ The Outfit font has its own license, the [SIL Open Font License](screen/Outfit-O
 
 <p align="center">Developed by <a href="https://github.com/razandtim">Razvan Andrei Timofte</a></p>
 
-<p align="center"><sub><i>motekey is an independent project, not affiliated with TCL, Google or any other brand mentioned here. App names and icons belong to their owners.</i></sub></p>
+<p align="center"><sub><i>motekey is an independent project, not affiliated with TCL, Google, Xiaomi or any other brand mentioned here. App names and icons belong to their owners.</i></sub></p>
